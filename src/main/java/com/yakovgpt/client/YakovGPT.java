@@ -36,6 +36,8 @@ public final class YakovGPT implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
             ModuleManager.tick();
+            WorldVisualRenderer.tick();
+            HudRenderer.tick(client);
         });
 
         LOGGER.info("YakovGPT Client initialized for Minecraft 1.21.4");

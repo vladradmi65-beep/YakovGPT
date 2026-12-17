@@ -4,39 +4,19 @@ Open the ClickGUI with Right Shift. Expand a module with right-click, enable it 
 
 ## Visual effects
 
-| Module | What it does | Settings |
-| --- | --- | --- |
-| Fullbright | Client-side brightness boost | Existing module controls |
-| EntityESP | Outlines nearby visible players and hostile mobs | Targets, Range |
-| Trails | Leaves particles while moving | Style, Density |
-| ChinaHat | Creates a decorative particle ring above the player | Style, Radius |
-| JumpCircles | Spawns a particle ring when jumping | Style, Size |
-| HitParticles | Displays cosmetic particles when a visible nearby entity takes damage | Style |
+- **Trails:** continuous 3D ribbon drawn along recent player positions; color, width, and lifetime settings.
+- **JumpCircles:** animated expanding ground rings created on jump; color, size, and duration settings.
+- **ChinaHat:** 3D conical hat with brim, contour rings, and radial ribs; color, radius, and height settings.
+- **EntityESP:** outlines nearby players and hostile mobs that are in line of sight.
+- **HitParticles:** cosmetic particles when a visible nearby entity takes damage.
+- **Fullbright:** client-side brightness boost.
 
-EntityESP checks line of sight and does not draw entities hidden behind blocks.
+## HUD placement
+
+Open the in-game chat. While chat is open, left-click and drag any HUD panel, ArrayList, Keystrokes, or Crosshair to reposition it. The HUD editor hint appears at the bottom of the screen. Positions are kept for the current game session.
 
 ## HUD widgets
 
-| Module | What it displays |
-| --- | --- |
-| Watermark | YakovGPT name and Minecraft version |
-| ArrayList | Enabled module list |
-| PotionHUD | Active status effects and remaining duration |
-| Coordinates | X, Y, Z |
-| ArmorHUD / ArmorStatus | Armor durability |
-| TotemCounter | Totem count |
-| Crosshair | Custom center crosshair |
-| Keystrokes | WASD, Space, Shift input state |
-| FPS | Current frames per second |
-| Ping | Current server latency |
-| Speedometer | Horizontal movement speed |
-| Direction | Cardinal direction and yaw |
-| SessionTimer | Time since client initialization |
-| EntityList | Nearby visible players and hostile mobs |
-| CPS | Left and right mouse click counts per second |
-| TargetHUD | Name, health and distance for the entity under the crosshair |
-| MobCounter | Nearby hostile mob count |
+Watermark, ArrayList, CombatInfo, ArmorStatus/ArmorHUD, TotemCounter, PotionHUD, Coordinates, MobCounter, Crosshair, Keystrokes, FPS, Ping, Speedometer, Direction, SessionTimer, EntityList, CPS, and TargetHUD.
 
-## Notes
-
-Particle effects are client-side cosmetics. HUD entity information is informational only. The project does not include automated aiming or attacks.
+TargetHUD and EntityList show information only. They do not automate aiming or attacks.
