@@ -7,47 +7,62 @@ import java.util.List;
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
     private static boolean initialized;
+
     private ModuleManager() {}
 
     public static void initialize() {
         if (initialized) return;
         initialized = true;
-        register("AutoSprint", "Automatically maintains sprint", Category.PLAYER);
-        register("Fullbright", "Improves world visibility", Category.VISUALS);
-        register("EntityESP", "Entity highlighting framework", Category.VISUALS);
-        register("TargetESP", "Target highlight renderer", Category.VISUALS);
-        register("Trails", "Player movement trail renderer", Category.VISUALS);
-        register("ChinaHat", "Cosmetic hat renderer", Category.VISUALS);
-        register("JumpCircles", "Jump effect renderer", Category.VISUALS);
-        register("SwingAnimation", "Custom hand animation", Category.VISUALS);
-        register("AimAssist", "Configurable aim assistance module", Category.COMBAT);
-        register("KillAura", "Configurable combat automation module", Category.COMBAT);
-        register("Watermark", "Client branding HUD", Category.HUD);
-        register("ArrayList", "Enabled module list HUD", Category.HUD);
-        register("PotionHUD", "Active effects HUD", Category.HUD);
-        register("TargetHUD", "Target information HUD", Category.HUD);
-        register("ArmorHUD", "Armor status HUD", Category.HUD);
-        register("InventoryHUD", "Inventory preview HUD", Category.HUD);
-        register("CooldownHUD", "Item cooldown HUD", Category.HUD);
-        register("CPSCounter", "Clicks per second HUD", Category.HUD);
-        register("TotemCounter", "Totem count HUD", Category.HUD);
+
+        register("EntityESP", "Entity outline and box visual framework", Category.VISUALS);
+        register("TargetESP", "Visible target marker with ring and orbit styles", Category.VISUALS);
+        register("Tracers", "Visual lines to nearby entities", Category.VISUALS);
+        register("Trails", "Rainbow movement ribbon effect", Category.VISUALS);
+        register("ChinaHat", "Cosmetic filled cone and brim", Category.VISUALS);
+        register("JumpCircles", "Colorful rings on landing and jumping", Category.VISUALS);
+        register("ItemESP", "Highlight dropped items", Category.VISUALS);
+        register("BlockESP", "Highlight selected block types", Category.VISUALS);
+        register("Fullbright", "Increase world visibility", Category.VISUALS);
+        register("SwingAnimation", "Custom first-person hand animation", Category.VISUALS);
+
+        register("Watermark", "YakovGPT branding with FPS and ping", Category.HUD);
+        register("ArrayList", "Enabled modules and keybind list", Category.HUD);
+        register("PotionHUD", "Active potion effects and duration", Category.HUD);
+        register("TargetHUD", "Target health and distance information", Category.HUD);
+        register("ArmorHUD", "Armor icons and durability", Category.HUD);
+        register("InventoryHUD", "Inventory slot preview", Category.HUD);
+        register("CooldownHUD", "Pearl and golden apple cooldown indicators", Category.HUD);
+        register("CPSCounter", "Left and right click counter", Category.HUD);
+        register("RangeHUD", "Distance readout for the selected target", Category.HUD);
+        register("TotemCounter", "Totem count display", Category.HUD);
+
+        register("AutoSprint", "Convenience sprint toggle", Category.PLAYER);
         register("AutoTool", "Tool selection helper", Category.PLAYER);
-        register("Panic", "Quickly disables enabled modules", Category.MISC);
+        register("AutoRespawn", "Respawn convenience option", Category.PLAYER);
+        register("Panic", "Disable all enabled client modules", Category.MISC);
     }
 
     private static void register(String name, String description, Category category) {
         MODULES.add(new BasicModule(name, description, category));
     }
+
     public static List<Module> all() { return Collections.unmodifiableList(MODULES); }
+
     public static List<Module> byCategory(Category category) {
-        return MODULES.stream().filter(m -> m.category() == category).toList();
+        return MODULES.stream().filter(module -> module.category() == category).toList();
     }
+
     public static void tick() {
         for (Module module : MODULES) if (module.enabled()) module.onTick();
     }
+
     private static final class BasicModule extends Module {
-        private BasicModule(String n, String d, Category c) { super(n, d, c); }
-        @Override public void onEnable() {
+        private BasicModule(String name, String description, Category category) {
+            super(name, description, category);
+        }
+
+        @Override
+        public void onEnable() {
             if (name().equals("Panic")) {
                 for (Module module : MODULES) if (module != this) module.setEnabled(false);
                 setEnabled(false);
