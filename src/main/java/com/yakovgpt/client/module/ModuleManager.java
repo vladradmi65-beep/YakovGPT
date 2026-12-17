@@ -1,5 +1,6 @@
 package com.yakovgpt.client.module;
 
+import com.yakovgpt.client.module.impl.AimAssistModule;
 import com.yakovgpt.client.module.impl.AutoEatModule;
 import com.yakovgpt.client.module.impl.AutoInvizkaModule;
 import com.yakovgpt.client.module.impl.AutoSprintModule;
@@ -12,6 +13,7 @@ import com.yakovgpt.client.module.impl.EventHelperModule;
 import com.yakovgpt.client.module.impl.FullbrightModule;
 import com.yakovgpt.client.module.impl.HitParticlesModule;
 import com.yakovgpt.client.module.impl.JumpCirclesModule;
+import com.yakovgpt.client.module.impl.SkyShaderModule;
 import com.yakovgpt.client.module.impl.TrailsModule;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
@@ -35,6 +37,7 @@ public final class ModuleManager {
 
         // PvP category contains player status and equipment information only.
         register(new ToggleModule("TargetHUD", "Shows information for the entity under your crosshair", Category.COMBAT));
+        register(new AimAssistModule());
 
         // PvE and survival helpers.
         register(new EventHelperModule());
@@ -49,6 +52,7 @@ public final class ModuleManager {
         register(new ChinaHatModule());
         register(new JumpCirclesModule());
         register(new HitParticlesModule());
+        register(new SkyShaderModule());
 
         // Player and movement helpers.
         register(new AutoSprintModule());
