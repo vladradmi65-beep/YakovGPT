@@ -4,6 +4,7 @@ import com.yakovgpt.client.gui.ClickGuiScreen;
 import com.yakovgpt.client.gui.BrandedTitleScreen;
 import com.yakovgpt.client.gui.StartupScreen;
 import com.yakovgpt.client.hud.HudRenderer;
+import com.yakovgpt.client.hud.SkyShaderRenderer;
 import com.yakovgpt.client.hud.WorldVisualRenderer;
 import com.yakovgpt.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
@@ -26,6 +27,7 @@ public final class YakovGPT implements ClientModInitializer {
         ModuleManager.initialize();
         HudRenderer.register();
         WorldVisualRenderer.register();
+        SkyShaderRenderer.register();
 
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.yakovgpt.clickgui",
