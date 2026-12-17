@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "yakovgpt",
+  "version": "${version}",
+  "name": "YakovGPT Client",
+  "description": "A custom Fabric client for Minecraft 1.21.4",
+  "authors": ["Yakov"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.yakovgpt.client.YakovGPT"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
