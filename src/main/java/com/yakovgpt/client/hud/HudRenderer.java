@@ -107,11 +107,11 @@ public final class HudRenderer {
         boolean editing = client.currentScreen instanceof ChatScreen;
 
         if (ModuleManager.isEnabled("Watermark")) {
-            drawPanel(context, "watermark", 8, y, "YakovGPT  |  1.21.4");
+            drawWatermark(context, 8, y);
             y += 22;
         }
 
-        if (ModuleManager.isEnabled("CombatInfo")) {
+        if (false && ModuleManager.isEnabled("CombatInfo")) {
             drawPanel(context, "combat-info", 8, y, String.format(Locale.ROOT, "HP %.1f  |  Food %d",
                     client.player.getHealth(), client.player.getHungerManager().getFoodLevel()));
             y += 22;
@@ -137,7 +137,7 @@ public final class HudRenderer {
             y += 22;
         }
 
-        if (ModuleManager.isEnabled("TotemCounter")) {
+        if (false && ModuleManager.isEnabled("TotemCounter")) {
             drawPanel(context, "totems", 8, y, "Totems  " + countItem(client, Items.TOTEM_OF_UNDYING));
             y += 22;
         }
@@ -158,7 +158,7 @@ public final class HudRenderer {
             y += 22;
         }
 
-        if (ModuleManager.isEnabled("MobCounter")) {
+        if (false && ModuleManager.isEnabled("MobCounter")) {
             int mobs = client.world.getEntitiesByClass(
                     HostileEntity.class,
                     client.player.getBoundingBox().expand(32.0),
@@ -181,13 +181,13 @@ public final class HudRenderer {
             }
         }
 
-        if (ModuleManager.isEnabled("Speedometer")) {
+        if (false && ModuleManager.isEnabled("Speedometer")) {
             double speed = client.player.getVelocity().horizontalLength() * 20.0;
             drawPanel(context, "speedometer", 8, y, String.format(Locale.ROOT, "Speed  %.2f blocks/s", speed));
             y += 22;
         }
 
-        if (ModuleManager.isEnabled("Direction")) {
+        if (false && ModuleManager.isEnabled("Direction")) {
             float yaw = client.player.getYaw() % 360.0F;
             if (yaw < 0.0F) yaw += 360.0F;
             String[] directions = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
@@ -211,7 +211,7 @@ public final class HudRenderer {
             drawPanel(context, "target-hud", width - client.textRenderer.getWidth(details) - 22, 10, details);
         }
 
-        if (ModuleManager.isEnabled("EntityList")) {
+        if (false && ModuleManager.isEnabled("EntityList")) {
             List<LivingEntity> visible = client.world.getEntitiesByClass(
                     LivingEntity.class,
                     client.player.getBoundingBox().expand(24.0),
@@ -232,7 +232,7 @@ public final class HudRenderer {
             }
         }
 
-        if (ModuleManager.isEnabled("SessionTimer")) {
+        if (false && ModuleManager.isEnabled("SessionTimer")) {
             long seconds = (System.currentTimeMillis() - SESSION_STARTED) / 1000L;
             String timer = String.format(Locale.ROOT, "SESSION  %02d:%02d:%02d",
                     seconds / 3600, (seconds / 60) % 60, seconds % 60);
@@ -294,6 +294,29 @@ public final class HudRenderer {
 
     private static void registerBounds(String id, int x, int y, int width, int height) {
         LAST_BOUNDS.add(new Bounds(id, x, y, width, height));
+    }
+
+    private static void drawWatermark(DrawContext context, int defaultX, int defaultY) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        String version = "CLIENT  •  1.21.4";
+        int panelWidth = 126 + client.textRenderer.getWidth(version);
+        Point point = getPosition("watermark", defaultX, defaultY, panelWidth, 30);
+        registerBounds("watermark", point.x(), point.y(), panelWidth, 30);
+        context.fill(point.x(), point.y(), point.x() + panelWidth, point.y() + 30, 0xE90B1220);
+        context.fillGradient(point.x(), point.y(), point.x() + panelWidth, point.y() + 2,
+                rainbowColor(0), rainbowColor(180));
+        context.fill(point.x() + 6, point.y() + 5, point.x() + 29, point.y() + 27, 0xFF141F34);
+        context.fill(point.x() + 6, point.y() + 5, point.x() + 29, point.y() + 7, 0xFF55DFFF);
+        context.fill(point.x() + 9, point.y() + 8, point.x() + 12, point.y() + 23, 0xFF9B6BFF);
+        context.fill(point.x() + 12, point.y() + 20, point.x() + 26, point.y() + 23, 0xFF9B6BFF);
+        context.fill(point.x() + 23, point.y() + 10, point.x() + 26, point.y() + 20, 0xFF55DFFF);
+        context.drawTextWithShadow(client.textRenderer, "YGPT", point.x() + 36, point.y() + 6, 0xFFFFFFFF);
+        context.drawTextWithShadow(client.textRenderer, version, point.x() + 76, point.y() + 10, 0xFF9EABC4);
+    }
+
+    private static int rainbowColor(long offset) {
+        float hue = (System.currentTimeMillis() % 5000L + offset * 10L) / 5000.0F;
+        return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.78F, 1.0F) & 0xFFFFFF);
     }
 
     private static void drawPanel(DrawContext context, String id, int defaultX, int defaultY, String text) {

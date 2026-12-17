@@ -47,8 +47,7 @@ public final class ClickGuiScreen extends Screen {
         long elapsed = System.currentTimeMillis() - openedAt;
         int accent = animatedAccent(elapsed);
 
-        ctx.fill(0, 0, width, height, 0xB9060912);
-        ctx.fillGradient(0, 0, width, height / 2, 0x180F1630, 0x00060912);
+        ctx.fill(0, 0, width, height, 0xD9090D17);
 
         int totalWidth = Category.values().length * PANEL_W
                 + (Category.values().length - 1) * GAP;
@@ -61,9 +60,10 @@ public final class ClickGuiScreen extends Screen {
             drawPanel(ctx, category, x, top, mouseX, mouseY, accent, elapsed);
         }
 
-        ctx.drawTextWithShadow(textRenderer, "YakovGPT", 14, 13, 0xFFFFFFFF);
+        drawBrandMark(ctx, 14, 9, accent);
+        ctx.drawTextWithShadow(textRenderer, "YGPT", 42, 11, 0xFFFFFFFF);
         ctx.drawTextWithShadow(textRenderer, "1.21.4  /  FABRIC  /  DROP-DOWN",
-                91, 14, 0xFF9AA6C4);
+                82, 14, 0xFF9AA6C4);
         ctx.drawTextWithShadow(textRenderer, "RSHIFT  CLOSE",
                 width - 106, 14, 0xFF8B98B7);
 
@@ -90,9 +90,7 @@ public final class ClickGuiScreen extends Screen {
         var modules = ModuleManager.byCategory(category);
         int panelHeight = panelHeight(category);
 
-        ctx.fill(x - 4, y - 4, x + PANEL_W + 4, y + panelHeight + 4, 0x1C8B9CFF);
-        ctx.fill(x - 2, y - 2, x + PANEL_W + 2, y + panelHeight + 2, 0x423E5A92);
-        ctx.fill(x, y, x + PANEL_W, y + panelHeight, PANEL);
+        ctx.fill(x, y, x + PANEL_W, y + panelHeight, 0xF00D1321);
         ctx.fillGradient(x, y, x + PANEL_W, y + 3, accent, ACCENT_B);
         ctx.fill(x, y + 3, x + PANEL_W, y + HEADER_H, PANEL_HEADER);
 
@@ -304,6 +302,15 @@ public final class ClickGuiScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    private void drawBrandMark(DrawContext ctx, int x, int y, int accent) {
+        ctx.fill(x, y, x + 22, y + 22, 0xFF111B2D);
+        ctx.fillGradient(x, y, x + 22, y + 2, accent, ACCENT_B);
+        ctx.fill(x + 4, y + 4, x + 18, y + 6, 0xFF54D6FF);
+        ctx.fill(x + 4, y + 6, x + 7, y + 17, 0xFF9B6BFF);
+        ctx.fill(x + 7, y + 15, x + 18, y + 18, 0xFF9B6BFF);
+        ctx.fill(x + 15, y + 7, x + 18, y + 15, 0xFF54D6FF);
     }
 
     private static int animatedAccent(long elapsed) {

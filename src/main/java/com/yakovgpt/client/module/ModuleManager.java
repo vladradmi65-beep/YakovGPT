@@ -34,16 +34,12 @@ public final class ModuleManager {
         initialized = true;
 
         // PvP category contains player status and equipment information only.
-        register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
-        register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
-        register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
         register(new ToggleModule("TargetHUD", "Shows information for the entity under your crosshair", Category.COMBAT));
 
         // PvE and survival helpers.
         register(new EventHelperModule());
         register(new AutoInvizkaModule());
         register(new AutoEatModule());
-        register(new ToggleModule("MobCounter", "Counts nearby hostile mobs", Category.PVE));
         register(new WipModule("WorldInfo", "Biome and world details are not implemented yet", Category.PVE));
 
         // Visual effects and visible-entity outlines.
@@ -66,14 +62,9 @@ public final class ModuleManager {
         register(new ToggleModule("PotionHUD", "Shows active potion effects", Category.HUD));
         register(new ToggleModule("Coordinates", "Shows player coordinates", Category.HUD));
         register(new ToggleModule("ArmorHUD", "Shows armor durability", Category.HUD));
-        register(new ToggleModule("Crosshair", "Draws a clean custom crosshair", Category.HUD));
         register(new ToggleModule("Keystrokes", "Shows movement and action keys", Category.HUD));
         register(new ToggleModule("FPS", "Displays the current frame rate", Category.HUD));
         register(new ToggleModule("Ping", "Displays server latency", Category.HUD));
-        register(new ToggleModule("Speedometer", "Displays horizontal movement speed", Category.HUD));
-        register(new ToggleModule("Direction", "Displays compass direction and yaw", Category.HUD));
-        register(new ToggleModule("SessionTimer", "Displays time since the client was started", Category.HUD));
-        register(new ToggleModule("EntityList", "Lists nearby visible players and hostile mobs", Category.HUD));
         register(new CpsCounterModule());
 
         // Editable one-shot server command macros. Middle-click a module to bind it.

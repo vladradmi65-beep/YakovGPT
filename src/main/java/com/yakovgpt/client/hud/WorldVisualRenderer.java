@@ -135,13 +135,11 @@ public final class WorldVisualRenderer {
 
             Box cameraRelativeBox = entity.getBoundingBox().offset(
                     -camera.x, -camera.y, -camera.z).expand(0.025);
-            if (player) {
-                VertexRendering.drawBox(matrices, lines, cameraRelativeBox,
-                        0.28F, 0.78F, 1.0F, 0.95F);
-            } else {
-                VertexRendering.drawBox(matrices, lines, cameraRelativeBox,
-                        1.0F, 0.34F, 0.38F, 0.95F);
-            }
+            int rgb = rainbowRgb((long) (client.player.distanceTo(entity) * 90.0));
+            VertexRendering.drawBox(matrices, lines, cameraRelativeBox,
+                    ((rgb >> 16) & 255) / 255.0F,
+                    ((rgb >> 8) & 255) / 255.0F,
+                    (rgb & 255) / 255.0F, 1.0F);
         }
     }
 
@@ -165,14 +163,15 @@ public final class WorldVisualRenderer {
                     movement.x / horizontal).multiply(halfWidth);
             double age = Math.max(0.0, now - second.time());
             int alpha = (int) (220.0 * Math.max(0.12, 1.0 - age / Math.max(1.0, lifetime)));
-            int color = colorFor(module.color.value(), second.time(), alpha);
-
             Vec3d a = first.position().subtract(camera);
             Vec3d b = second.position().subtract(camera);
-            Vec3d offset = side;
-            drawLine(lines, matrix, a.add(offset), b.add(offset), color);
-            drawLine(lines, matrix, a, b, colorFor(module.color.value(), second.time(), Math.min(255, alpha + 25)));
-            drawLine(lines, matrix, a.subtract(offset), b.subtract(offset), color);
+            for (int strip = -4; strip <= 4; strip++) {
+                double amount = strip / 4.0;
+                Vec3d offset = side.multiply(amount);
+                int stripAlpha = (int) (alpha * (1.0 - Math.abs(amount) * 0.48));
+                int color = rainbowColor(second.time(), strip * 85L, stripAlpha);
+                drawLine(lines, matrix, a.add(offset), b.add(offset), color);
+            }
         }
     }
 
@@ -189,9 +188,12 @@ public final class WorldVisualRenderer {
             int alpha = (int) (235.0 * (1.0 - progress));
             Vec3d center = ring.position().subtract(camera);
 
-            drawCircle(lines, matrix, center, radius, colorFor(module.color.value(), ring.time(), alpha), 48);
-            drawCircle(lines, matrix, center.add(0.0, 0.018, 0.0), radius * 0.78,
-                    colorFor(module.color.value(), ring.time() + 500, alpha / 2), 48);
+            for (int layer = 0; layer < 5; layer++) {
+                double layerRadius = radius * (1.0 - layer * 0.095);
+                int layerAlpha = Math.max(0, alpha - layer * 24);
+                drawRainbowCircle(lines, matrix, center.add(0.0, layer * 0.012, 0.0),
+                        layerRadius, ring.time(), layerAlpha, 72);
+            }
         }
     }
 
@@ -204,28 +206,42 @@ public final class WorldVisualRenderer {
         double baseY = client.player.getY() + client.player.getHeight() + 0.035;
         Vec3d base = new Vec3d(client.player.getX(), baseY, client.player.getZ()).subtract(camera);
         Vec3d apex = base.add(0.0, height, 0.0);
-        int color = colorFor(module.color.value(), System.currentTimeMillis(), 235);
-
-        // Brim, two contour rings, and radial ribs form an actual conical hat silhouette.
-        drawCircle(lines, matrix, base, radius, color, 64);
-        drawCircle(lines, matrix, base.add(0.0, 0.035, 0.0), radius * 0.84,
-                withAlpha(color, 165), 64);
-        drawCircle(lines, matrix, base.add(0.0, height * 0.60, 0.0), radius * 0.38,
-                withAlpha(color, 180), 48);
-        drawCircle(lines, matrix, base.add(0.0, height * 0.86, 0.0), radius * 0.12,
-                withAlpha(color, 200), 32);
-
-        for (int i = 0; i < 16; i++) {
-            double angle = Math.PI * 2.0 * i / 16.0;
-            Vec3d rim = base.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-            Vec3d middle = base.add(Math.cos(angle) * radius * 0.38,
-                    height * 0.60, Math.sin(angle) * radius * 0.38);
-            Vec3d upper = base.add(Math.cos(angle) * radius * 0.12,
-                    height * 0.86, Math.sin(angle) * radius * 0.12);
-            drawLine(lines, matrix, rim, middle, color);
-            drawLine(lines, matrix, middle, upper, color);
-            drawLine(lines, matrix, upper, apex, color);
+        long now = System.currentTimeMillis();
+        // Dense rainbow wire-surface: closely spaced contour rings and radial ribs.
+        for (int band = 0; band <= 18; band++) {
+            double t = band / 18.0;
+            double bandRadius = radius * (1.0 - t);
+            double bandY = height * t;
+            drawRainbowCircle(lines, matrix, base.add(0.0, bandY, 0.0),
+                    bandRadius, now, 220, 72);
         }
+        drawRainbowCircle(lines, matrix, base, radius * 1.08, now + 300, 255, 80);
+        for (int i = 0; i < 96; i++) {
+            double angle = Math.PI * 2.0 * i / 96.0;
+            Vec3d rim = base.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
+            int color = rainbowColor(now, i * 27L, 235);
+            drawLine(lines, matrix, rim, apex, color);
+        }
+    }
+
+    private static void drawRainbowCircle(VertexConsumer lines, Matrix4f matrix, Vec3d center,
+                                          double radius, long seed, int alpha, int segments) {
+        for (int i = 0; i < segments; i++) {
+            double a0 = Math.PI * 2.0 * i / segments;
+            double a1 = Math.PI * 2.0 * (i + 1) / segments;
+            Vec3d p0 = center.add(Math.cos(a0) * radius, 0.0, Math.sin(a0) * radius);
+            Vec3d p1 = center.add(Math.cos(a1) * radius, 0.0, Math.sin(a1) * radius);
+            drawLine(lines, matrix, p0, p1, rainbowColor(seed, i * 30L, alpha));
+        }
+    }
+
+    private static int rainbowRgb(long offset) {
+        float hue = (System.currentTimeMillis() % 5000L + offset) / 5000.0F;
+        return java.awt.Color.HSBtoRGB(hue, 0.86F, 1.0F) & 0xFFFFFF;
+    }
+
+    private static int rainbowColor(long seed, long offset, int alpha) {
+        return (Math.max(0, Math.min(255, alpha)) << 24) | rainbowRgb(seed + offset);
     }
 
     private static void drawCircle(VertexConsumer lines, Matrix4f matrix, Vec3d center,
