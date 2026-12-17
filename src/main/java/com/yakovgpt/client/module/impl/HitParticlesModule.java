@@ -49,9 +49,9 @@ public final class HitParticlesModule extends Module {
                     default -> ParticleTypes.CRIT;
                 };
                 for (int i = 0; i < 7; i++) {
-                    double dx = (client.world.random.nextDouble() - 0.5) * 0.6;
-                    double dy = client.world.random.nextDouble() * 0.8;
-                    double dz = (client.world.random.nextDouble() - 0.5) * 0.6;
+                    double dx = (Math.random() - 0.5) * 0.6;
+                    double dy = Math.random() * 0.8;
+                    double dz = (Math.random() - 0.5) * 0.6;
                     client.world.addParticle(effect,
                             entity.getX() + dx, entity.getY() + dy, entity.getZ() + dz,
                             0.0, 0.04, 0.0);

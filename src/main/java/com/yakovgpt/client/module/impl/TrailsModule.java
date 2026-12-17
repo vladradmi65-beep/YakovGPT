@@ -63,7 +63,7 @@ public final class TrailsModule extends Module {
             default -> ParticleTypes.END_ROD;
         };
 
-        int amount = density.number().intValue();
+        int amount = (int) density.number();
         for (int i = 0; i < amount; i++) {
             double offset = (i + 1.0) / (amount + 1.0);
             client.world.addParticle(effect,

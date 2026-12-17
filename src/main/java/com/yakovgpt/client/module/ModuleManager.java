@@ -33,7 +33,7 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        // PvP category currently contains status and equipment information only.
+        // PvP category contains player status and equipment information only.
         register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
         register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
         register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
@@ -57,8 +57,8 @@ public final class ModuleManager {
         // Player and movement helpers.
         register(new AutoSprintModule());
         register(new AutoTotemModule());
-        register(new ToggleModule("AutoTool", "Selects a suitable tool while mining", Category.PLAYER));
-        register(new ToggleModule("AutoFish", "Fishing helper", Category.PLAYER));
+        register(new WipModule("AutoTool", "Mining tool helper is not implemented yet", Category.PLAYER));
+        register(new WipModule("AutoFish", "Fishing helper is not implemented yet", Category.PLAYER));
 
         // HUD widgets.
         register(new ToggleModule("Watermark", "Shows the YakovGPT watermark", Category.HUD));
@@ -141,6 +141,12 @@ public final class ModuleManager {
     private static final class ToggleModule extends Module {
         private ToggleModule(String name, String description, Category category) {
             super(name, description, category);
+        }
+    }
+
+    private static final class WipModule extends Module {
+        private WipModule(String name, String description, Category category) {
+            super(name, description, category, false);
         }
     }
 

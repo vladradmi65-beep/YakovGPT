@@ -8,7 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
@@ -31,18 +31,21 @@ public final class WorldVisualRenderer {
             MatrixStack matrices = context.matrixStack();
             VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
             Vec3d camera = context.camera().getPos();
-            double maxDistanceSq = module.range.number() * module.range.number();
+            double maxDistance = module.range.number();
 
-            for (Entity entity : client.world.getEntities()) {
-                if (entity == client.player || !entity.isAlive()) continue;
+            var entities = client.world.getEntitiesByClass(
+                    LivingEntity.class,
+                    client.player.getBoundingBox().expand(maxDistance),
+                    entity -> entity != client.player && entity.isAlive()
+            );
 
+            for (LivingEntity entity : entities) {
                 boolean player = entity instanceof PlayerEntity;
                 boolean mob = entity instanceof HostileEntity;
                 if ((!player && !mob) || (player && !module.includesPlayer())
                         || (mob && !module.includesMob())) continue;
 
-                if (client.player.squaredDistanceTo(entity) > maxDistanceSq) continue;
-                if (module.visibleOnly.enabled() && !client.player.canSee(entity)) continue;
+                if (!client.player.canSee(entity)) continue;
 
                 Box cameraRelativeBox = entity.getBoundingBox().offset(
                         -camera.x, -camera.y, -camera.z).expand(0.025);
