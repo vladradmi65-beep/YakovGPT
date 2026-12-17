@@ -4,9 +4,15 @@ import com.yakovgpt.client.module.impl.AutoEatModule;
 import com.yakovgpt.client.module.impl.AutoInvizkaModule;
 import com.yakovgpt.client.module.impl.AutoSprintModule;
 import com.yakovgpt.client.module.impl.AutoTotemModule;
+import com.yakovgpt.client.module.impl.ChinaHatModule;
 import com.yakovgpt.client.module.impl.CommandMacroModule;
+import com.yakovgpt.client.module.impl.CpsCounterModule;
+import com.yakovgpt.client.module.impl.EntityESPModule;
 import com.yakovgpt.client.module.impl.EventHelperModule;
 import com.yakovgpt.client.module.impl.FullbrightModule;
+import com.yakovgpt.client.module.impl.HitParticlesModule;
+import com.yakovgpt.client.module.impl.JumpCirclesModule;
+import com.yakovgpt.client.module.impl.TrailsModule;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
 
@@ -27,7 +33,7 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        // PvP: player status and equipment information.
+        // PvP category currently contains status and equipment information only.
         register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
         register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
         register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
@@ -38,28 +44,37 @@ public final class ModuleManager {
         register(new AutoInvizkaModule());
         register(new AutoEatModule());
         register(new ToggleModule("MobCounter", "Counts nearby hostile mobs", Category.PVE));
-        register(new ToggleModule("WorldInfo", "WIP: biome and world information", Category.PVE));
+        register(new ToggleModule("WorldInfo", "Shows biome and world information", Category.PVE));
 
-        // Visuals.
+        // Visual effects and visible-entity outlines.
         register(new FullbrightModule());
-        register(new BasicModule("EntityESP", "WIP: entity outline renderer", Category.VISUALS));
-        register(new BasicModule("Trails", "WIP: cosmetic movement trails", Category.VISUALS));
-        register(new BasicModule("ChinaHat", "WIP: cosmetic hat renderer", Category.VISUALS));
-        register(new BasicModule("JumpCircles", "WIP: cosmetic jump effect", Category.VISUALS));
-        register(new BasicModule("SwingAnimation", "WIP: cosmetic hand animation", Category.VISUALS));
+        register(new EntityESPModule());
+        register(new TrailsModule());
+        register(new ChinaHatModule());
+        register(new JumpCirclesModule());
+        register(new HitParticlesModule());
 
-        // Player.
+        // Player and movement helpers.
         register(new AutoSprintModule());
         register(new AutoTotemModule());
-        register(new BasicModule("AutoTool", "WIP: mining tool helper", Category.PLAYER));
-        register(new BasicModule("AutoFish", "WIP: fishing helper", Category.PLAYER));
+        register(new ToggleModule("AutoTool", "Selects a suitable tool while mining", Category.PLAYER));
+        register(new ToggleModule("AutoFish", "Fishing helper", Category.PLAYER));
 
-        // HUD.
+        // HUD widgets.
         register(new ToggleModule("Watermark", "Shows the YakovGPT watermark", Category.HUD));
         register(new ToggleModule("ArrayList", "Shows enabled modules", Category.HUD));
         register(new ToggleModule("PotionHUD", "Shows active potion effects", Category.HUD));
         register(new ToggleModule("Coordinates", "Shows player coordinates", Category.HUD));
         register(new ToggleModule("ArmorHUD", "Shows armor durability", Category.HUD));
+        register(new ToggleModule("Crosshair", "Draws a clean custom crosshair", Category.HUD));
+        register(new ToggleModule("Keystrokes", "Shows movement and action keys", Category.HUD));
+        register(new ToggleModule("FPS", "Displays the current frame rate", Category.HUD));
+        register(new ToggleModule("Ping", "Displays server latency", Category.HUD));
+        register(new ToggleModule("Speedometer", "Displays horizontal movement speed", Category.HUD));
+        register(new ToggleModule("Direction", "Displays compass direction and yaw", Category.HUD));
+        register(new ToggleModule("SessionTimer", "Displays time since the client was started", Category.HUD));
+        register(new ToggleModule("EntityList", "Lists nearby visible players and hostile mobs", Category.HUD));
+        register(new CpsCounterModule());
 
         // Editable one-shot server command macros. Middle-click a module to bind it.
         register(new CommandMacroModule("EventMacro", "event"));
@@ -126,12 +141,6 @@ public final class ModuleManager {
     private static final class ToggleModule extends Module {
         private ToggleModule(String name, String description, Category category) {
             super(name, description, category);
-        }
-    }
-
-    private static final class BasicModule extends Module {
-        private BasicModule(String name, String description, Category category) {
-            super(name, description, category, false);
         }
     }
 
