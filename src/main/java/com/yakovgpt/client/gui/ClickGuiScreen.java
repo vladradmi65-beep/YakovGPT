@@ -7,12 +7,12 @@ import com.yakovgpt.client.module.setting.BooleanSetting;
 import com.yakovgpt.client.module.setting.ModeSetting;
 import com.yakovgpt.client.module.setting.NumberSetting;
 import com.yakovgpt.client.module.setting.Setting;
+import com.yakovgpt.client.module.setting.StringSetting;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,6 +30,7 @@ public final class ClickGuiScreen extends Screen {
 
     private final Map<Module, Boolean> expanded = new HashMap<>();
     private Module binding;
+    private StringSetting editingString;
     private long openedAt;
 
     public ClickGuiScreen() {
@@ -72,6 +73,13 @@ public final class ClickGuiScreen extends Screen {
             int textWidth = textRenderer.getWidth(prompt);
             ctx.drawTextWithShadow(textRenderer, prompt,
                     (width - textWidth) / 2, height / 2, 0xFFFFFFFF);
+        } else if (editingString != null) {
+            ctx.fill(0, height - 34, width, height, 0xD9050913);
+            String prompt = "EDIT " + editingString.name() + ": " + editingString.value()
+                    + "  •  ENTER SAVE  •  ESC CANCEL";
+            int textWidth = textRenderer.getWidth(prompt);
+            ctx.drawTextWithShadow(textRenderer, prompt,
+                    Math.max(8, (width - textWidth) / 2), height - 22, 0xFF8FD7FF);
         }
 
         super.render(ctx, mouseX, mouseY, delta);
@@ -82,7 +90,6 @@ public final class ClickGuiScreen extends Screen {
         var modules = ModuleManager.byCategory(category);
         int panelHeight = panelHeight(category);
 
-        // Layered translucent borders create a soft glow without an expensive full-screen blur.
         ctx.fill(x - 4, y - 4, x + PANEL_W + 4, y + panelHeight + 4, 0x1C8B9CFF);
         ctx.fill(x - 2, y - 2, x + PANEL_W + 2, y + panelHeight + 2, 0x423E5A92);
         ctx.fill(x, y, x + PANEL_W, y + panelHeight, PANEL);
@@ -101,9 +108,7 @@ public final class ClickGuiScreen extends Screen {
         int rowY = y + HEADER_H + 3;
         for (Module module : modules) {
             boolean hover = inside(mouseX, mouseY, x + 4, rowY, x + PANEL_W - 4, rowY + ROW_H);
-            if (hover) {
-                ctx.fill(x + 4, rowY, x + PANEL_W - 4, rowY + ROW_H - 1, 0xFF202B42);
-            }
+            if (hover) ctx.fill(x + 4, rowY, x + PANEL_W - 4, rowY + ROW_H - 1, 0xFF202B42);
             if (module.enabled()) {
                 ctx.fillGradient(x + 5, rowY + 4, x + 8, rowY + ROW_H - 4, ACCENT_A, ACCENT_B);
             }
@@ -132,9 +137,7 @@ public final class ClickGuiScreen extends Screen {
     private void drawSetting(DrawContext ctx, Setting<?> setting, int x, int y,
                              int mouseX, int mouseY) {
         boolean hover = inside(mouseX, mouseY, x + 5, y, x + PANEL_W - 5, y + SETTING_H);
-        if (hover) {
-            ctx.fill(x + 5, y, x + PANEL_W - 5, y + SETTING_H - 1, 0xAA182238);
-        }
+        if (hover) ctx.fill(x + 5, y, x + PANEL_W - 5, y + SETTING_H - 1, 0xAA182238);
 
         if (setting instanceof BooleanSetting bool) {
             ctx.drawTextWithShadow(textRenderer, setting.name(), x + 12, y + 8, 0xFFADB8D0);
@@ -157,10 +160,15 @@ public final class ClickGuiScreen extends Screen {
             int barY = y + 15;
             ctx.fill(barX, barY, barX + barW, barY + 4, 0xFF303A51);
             int filled = (int) (barW * number.fraction());
-            if (filled > 0) {
-                ctx.fillGradient(barX, barY, barX + filled, barY + 4, ACCENT_A, ACCENT_B);
-            }
+            if (filled > 0) ctx.fillGradient(barX, barY, barX + filled, barY + 4, ACCENT_A, ACCENT_B);
             ctx.fill(barX + filled - 1, barY - 1, barX + filled + 1, barY + 5, 0xFFEAF4FF);
+        } else if (setting instanceof StringSetting string) {
+            ctx.drawTextWithShadow(textRenderer, setting.name(), x + 12, y + 8, 0xFFADB8D0);
+            String value = string.value();
+            if (value.length() > 9) value = value.substring(0, 9) + "…";
+            String suffix = editingString == string ? "EDIT" : value;
+            ctx.drawTextWithShadow(textRenderer, suffix,
+                    x + PANEL_W - textRenderer.getWidth(suffix) - 12, y + 8, 0xFF8FD7FF);
         }
     }
 
@@ -168,18 +176,14 @@ public final class ClickGuiScreen extends Screen {
         int result = HEADER_H + 6;
         for (Module module : ModuleManager.byCategory(category)) {
             result += ROW_H;
-            if (expanded.getOrDefault(module, false)) {
-                result += module.settings().size() * SETTING_H;
-            }
+            if (expanded.getOrDefault(module, false)) result += module.settings().size() * SETTING_H;
         }
         return result + 4;
     }
 
     private int tallestPanelHeight() {
         int max = 0;
-        for (Category category : Category.values()) {
-            max = Math.max(max, panelHeight(category));
-        }
+        for (Category category : Category.values()) max = Math.max(max, panelHeight(category));
         return max;
     }
 
@@ -206,6 +210,8 @@ public final class ClickGuiScreen extends Screen {
             } else if (setting instanceof NumberSetting number) {
                 double fraction = (mouseX - (x + 11.0)) / (PANEL_W - 22.0);
                 number.setFromFraction(fraction);
+            } else if (setting instanceof StringSetting string) {
+                editingString = string;
             }
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             if (setting instanceof ModeSetting mode) {
@@ -230,20 +236,15 @@ public final class ClickGuiScreen extends Screen {
 
         for (Category category : Category.values()) {
             int x = startX + index++ * (PANEL_W + GAP);
-            if (mouseX < x || mouseX > x + PANEL_W) {
-                continue;
-            }
+            if (mouseX < x || mouseX > x + PANEL_W) continue;
 
             int rowY = top + HEADER_H + 3;
             for (Module module : ModuleManager.byCategory(category)) {
                 if (inside(mouseX, mouseY, x + 4, rowY, x + PANEL_W - 4, rowY + ROW_H)) {
-                    if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && module.implemented()) {
-                        module.toggle();
-                    } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-                        expanded.put(module, !expanded.getOrDefault(module, false));
-                    } else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
-                        binding = module;
-                    }
+                    editingString = null;
+                    if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && module.implemented()) module.toggle();
+                    else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) expanded.put(module, !expanded.getOrDefault(module, false));
+                    else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) binding = module;
                     return true;
                 }
 
@@ -260,23 +261,44 @@ public final class ClickGuiScreen extends Screen {
             }
         }
 
+        editingString = null;
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (binding != null) {
-            if (keyCode != GLFW.GLFW_KEY_ESCAPE) {
-                binding.setKey(keyCode);
-            }
+            if (keyCode != GLFW.GLFW_KEY_ESCAPE) binding.setKey(keyCode);
             binding = null;
             return true;
         }
+
+        if (editingString != null) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER
+                    || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                editingString = null;
+            } else if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                editingString.backspace();
+            }
+            return true;
+        }
+
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             close();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (editingString != null) {
+            if (!Character.isISOControl(chr) && editingString.value().length() < 96) {
+                editingString.append(chr);
+            }
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
     }
 
     @Override

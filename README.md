@@ -2,63 +2,46 @@
 
 Minecraft **1.21.4** · Fabric · Java 21
 
-A custom client framework with a DropDown GUI, animated gradient/glass panels, module settings, hotkeys, PvP status utilities, PvE helpers and HUD overlays.
+A DropDown client framework with animated panels, editable module settings, one-shot command macros, PvE helpers and HUD overlays.
 
-## Open the GUI
+## GUI
 
 Press **Right Shift** in-game.
 
 - Left click a module to toggle it.
 - Right click a module to expand its settings.
-- Left click a setting to change it.
-- Right click a mode/number setting to step backward or reset it.
+- Left click a Boolean/Mode/Number setting to change it.
+- Left click a String setting, type a value, press Enter to save or Escape to stop editing.
 - Middle click a module, then press a keyboard or mouse button to bind it.
-- Press **Escape** to close the GUI or cancel a keybind.
 
-## Modules
+## PvP status
 
-### PvP status
-- **CombatInfo** — your health and hunger.
+- **CombatInfo** — health and hunger.
 - **ArmorStatus** — armor durability.
-- **TotemCounter** — totems in your inventory.
+- **TotemCounter** — inventory totems.
+- **TargetHUD** — information for the entity under the crosshair.
 
-The combat category is limited to your own status and equipment information.
+## PvE
 
-### PvE
-- **EventHelper** — chat alert when major event mobs (Wither, Warden, Ender Dragon, Elder Guardian, Ravager or Evoker) enter the configured radius.
-- **AutoInvizka** — uses a vanilla invisibility potion from the hotbar when the effect is missing or close to expiring. Includes refresh and cooldown settings.
-- **AutoEat** — consumes hotbar food when hunger is at or below the selected threshold.
+- **EventHelper** — sends `/event` at the configured interval.
+- **AutoInvizka** — checks invisibility, uses a potion from inventory when available, otherwise sends `/ah search Зелье невидимости`. It scans visible matching listings, reads an explicit price line, applies Max Price, and clicks only the cheapest parsed listing. If it cannot read the price or identify a confirmation screen, it does not click blindly.
+- **AutoEat** — eats food from the hotbar when hunger is low.
 - **MobCounter** — nearby hostile mob count.
-- **WorldInfo** — WIP.
 
-### Player
-- **AutoSprint** — keeps sprint enabled while moving.
-- **AutoTotem** — moves a totem from the inventory to the offhand when the offhand is empty or holds another item.
-- **AutoTool** and **AutoFish** — WIP.
+## Player and visuals
 
-### Visuals
-- **Fullbright** — sets client gamma to maximum and restores its previous value when disabled.
-- EntityESP, Trails, ChinaHat, JumpCircles and SwingAnimation — WIP.
+- **AutoSprint**, **AutoTotem**, **Fullbright**.
+- Trails, EntityESP, ChinaHat, JumpCircles, SwingAnimation and several HUD entries remain WIP.
 
-### HUD
-- **Watermark** — YakovGPT branding.
-- **ArrayList** — list of enabled modules.
-- **PotionHUD** — active status effects and remaining time.
-- **Coordinates** — player XYZ.
-- **ArmorHUD** — armor durability.
+## Macros
 
-## GUI and framework
+The Misc panel contains editable one-shot macros: `EventMacro`, `AuctionMacro`, `InvisibilitySearchMacro`, `SpawnMacro`, `PvpWarpMacro` and `VoteMacro`.
 
-- Six panels: PvP, PvE, Visuals, Player, HUD and Misc.
-- Animated accent gradient, translucent layered panels, hover states and active-module counters.
-- Boolean, number/slider and mode setting types.
-- Per-module keyboard and mouse binds.
-- Module lifecycle hooks and centralized tick/keybind manager.
-- WIP modules are clearly marked and will not toggle until their implementations are added.
+To edit a macro, right click it to expand settings and left click its Command value. Type the command without or with a leading slash, then press Enter. Middle click the macro to assign a hotkey.
 
 ## Build
 
-Minecraft 1.21.4, Yarn `1.21.4+build.8`, Fabric API `0.119.4+1.21.4`, Java 21 and Fabric Loom 1.9.2.
+Fabric Loom 1.9.2, Gradle 8.11.1, Java 21.
 
 ```bash
 gradle build

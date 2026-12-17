@@ -5,10 +5,12 @@ import com.yakovgpt.client.module.ModuleManager;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-
+import net.minecraft.util.hit.EntityHitResult;
 
 public final class HudRenderer {
     private HudRenderer() {}
@@ -87,6 +89,16 @@ public final class HudRenderer {
                     HostileEntity::isAlive
             ).size();
             drawPanel(context, 8, y, "Hostile mobs  " + mobs);
+        }
+
+        if (ModuleManager.isEnabled("TargetHUD")
+                && client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity target
+                && target.isAlive()) {
+            String name = target.getDisplayName().getString();
+            String details = String.format("%s  |  %.1f HP  |  %.1fm",
+                    name, target.getHealth(), Math.sqrt(client.player.squaredDistanceTo(target)));
+            drawPanel(context, width - client.textRenderer.getWidth(details) - 24, 10, details);
         }
 
         if (ModuleManager.isEnabled("ArrayList")) {

@@ -4,6 +4,7 @@ import com.yakovgpt.client.module.impl.AutoEatModule;
 import com.yakovgpt.client.module.impl.AutoInvizkaModule;
 import com.yakovgpt.client.module.impl.AutoSprintModule;
 import com.yakovgpt.client.module.impl.AutoTotemModule;
+import com.yakovgpt.client.module.impl.CommandMacroModule;
 import com.yakovgpt.client.module.impl.EventHelperModule;
 import com.yakovgpt.client.module.impl.FullbrightModule;
 import net.minecraft.client.MinecraftClient;
@@ -26,10 +27,11 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        // PvP panel: player survival and equipment status.
+        // PvP: player status and equipment information.
         register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
         register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
         register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
+        register(new ToggleModule("TargetHUD", "Shows information for the entity under your crosshair", Category.COMBAT));
 
         // PvE and survival helpers.
         register(new EventHelperModule());
@@ -58,6 +60,14 @@ public final class ModuleManager {
         register(new ToggleModule("PotionHUD", "Shows active potion effects", Category.HUD));
         register(new ToggleModule("Coordinates", "Shows player coordinates", Category.HUD));
         register(new ToggleModule("ArmorHUD", "Shows armor durability", Category.HUD));
+
+        // Editable one-shot server command macros. Middle-click a module to bind it.
+        register(new CommandMacroModule("EventMacro", "event"));
+        register(new CommandMacroModule("AuctionMacro", "ah"));
+        register(new CommandMacroModule("InvisibilitySearchMacro", "ah search Зелье невидимости"));
+        register(new CommandMacroModule("SpawnMacro", "spawn"));
+        register(new CommandMacroModule("PvpWarpMacro", "warp pvp"));
+        register(new CommandMacroModule("VoteMacro", "vote"));
 
         register(new PanicModule());
     }
@@ -92,7 +102,6 @@ public final class ModuleManager {
             long window = client.getWindow().getHandle();
             for (Module module : MODULES) {
                 if (module.key() == 0) continue;
-
                 boolean down = isKeyDown(window, module.key());
                 boolean wasDown = KEY_STATES.getOrDefault(module, false);
                 if (down && !wasDown) module.toggle();
