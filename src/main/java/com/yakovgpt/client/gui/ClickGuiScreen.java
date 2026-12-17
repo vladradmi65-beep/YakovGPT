@@ -62,7 +62,7 @@ public final class ClickGuiScreen extends Screen {
 
         drawBrandMark(ctx, 14, 9, accent);
         ctx.drawTextWithShadow(textRenderer, "YGPT", 42, 11, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, "1.21.4  /  FABRIC  /  DROP-DOWN",
+        ctx.drawTextWithShadow(textRenderer, "WINTER EDITION  /  FABRIC  /  1.21.4",
                 82, 14, 0xFF9AA6C4);
         ctx.drawTextWithShadow(textRenderer, "RSHIFT  CLOSE",
                 width - 106, 14, 0xFF8B98B7);
