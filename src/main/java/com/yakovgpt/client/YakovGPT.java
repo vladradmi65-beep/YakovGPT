@@ -40,7 +40,7 @@ public final class YakovGPT implements ClientModInitializer {
                 client.setScreen(new StartupScreen());
             }
             if (client.currentScreen instanceof StartupScreen startup
-                    && System.currentTimeMillis() - startupStartedAt() >= 2600L) {
+                    && startup.isFinished()) {
                 client.setScreen(new BrandedTitleScreen());
             }
             while (clickGuiKey.wasPressed()) {
