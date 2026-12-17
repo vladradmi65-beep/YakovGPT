@@ -59,7 +59,7 @@ public final class HudRenderer {
             y += 22;
         }
 
-        if (ModuleManager.isEnabled("ArmorStatus")) {
+        if (ModuleManager.isEnabled("ArmorStatus") || ModuleManager.isEnabled("ArmorHUD")) {
             StringBuilder armor = new StringBuilder("Armor  ");
             boolean hasArmor = false;
             for (ItemStack stack : client.player.getArmorItems()) {
