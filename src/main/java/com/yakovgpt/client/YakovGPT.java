@@ -1,6 +1,7 @@
 package com.yakovgpt.client;
 
 import com.yakovgpt.client.gui.ClickGuiScreen;
+import com.yakovgpt.client.hud.HudRenderer;
 import com.yakovgpt.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,18 +20,22 @@ public final class YakovGPT implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModuleManager.initialize();
+        HudRenderer.register();
+
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.yakovgpt.clickgui",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
                 "category.yakovgpt"
         ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (clickGuiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
             ModuleManager.tick();
         });
+
         LOGGER.info("YakovGPT Client initialized for Minecraft 1.21.4");
     }
 }
