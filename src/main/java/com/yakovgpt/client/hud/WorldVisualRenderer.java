@@ -190,12 +190,12 @@ public final class WorldVisualRenderer {
 
         // A single triangle fan fills the complete conical surface, with a moving rainbow gradient.
         VertexConsumer surface = consumers.getBuffer(RenderLayer.getDebugTriangleFan());
-        putVertex(surface, matrix, apex, rainbowColor(now, 0L, 132));
+        putVertex(surface, matrix, apex, hatColor(module.color.value(), now, 0L, 150));
         final int segments = 128;
         for (int i = 0; i <= segments; i++) {
             double angle = Math.PI * 2.0 * i / segments;
             Vec3d rim = base.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-            putVertex(surface, matrix, rim, rainbowColor(now, i * 31L, 150));
+            putVertex(surface, matrix, rim, hatColor(module.color.value(), now, i * 31L, 175));
         }
 
         // Fill the brim as a separate translucent annulus, then outline its two edges.
@@ -209,22 +209,53 @@ public final class WorldVisualRenderer {
             Vec3d outer1 = base.add(Math.cos(a1) * outerRadius, 0.0, Math.sin(a1) * outerRadius);
             Vec3d inner1 = base.add(Math.cos(a1) * innerRadius, 0.0, Math.sin(a1) * innerRadius);
             Vec3d inner0 = base.add(Math.cos(a0) * innerRadius, 0.0, Math.sin(a0) * innerRadius);
-            int color = rainbowColor(now, i * 31L, 205);
+            int color = hatColor(module.color.value(), now, i * 31L, 215);
             putVertex(brim, matrix, outer0, color);
             putVertex(brim, matrix, outer1, color);
             putVertex(brim, matrix, inner1, color);
             putVertex(brim, matrix, inner0, color);
         }
 
-        drawRainbowCircle(lines, matrix, base, outerRadius, now + 280, 255, segments);
-        drawRainbowCircle(lines, matrix, base, innerRadius, now + 120, 190, segments);
+        drawHatCircle(lines, matrix, base, outerRadius, module.color.value(), now + 280, 255, segments);
+        drawHatCircle(lines, matrix, base, innerRadius, module.color.value(), now + 120, 205, segments);
         for (int i = 0; i < 32; i++) {
             double angle = Math.PI * 2.0 * i / 32.0;
             Vec3d rim = base.add(Math.cos(angle) * innerRadius, 0.0, Math.sin(angle) * innerRadius);
-            drawLine(lines, matrix, rim, apex, rainbowColor(now, i * 110L, 190));
+            drawLine(lines, matrix, rim, apex, hatColor(module.color.value(), now, i * 110L, 205));
         }
     }
 
+    private static void drawHatCircle(VertexConsumer lines, Matrix4f matrix, Vec3d center,
+                                      double radius, String mode, long seed, int alpha, int segments) {
+        for (int i = 0; i < segments; i++) {
+            double a0 = Math.PI * 2.0 * i / segments;
+            double a1 = Math.PI * 2.0 * (i + 1) / segments;
+            Vec3d p0 = center.add(Math.cos(a0) * radius, 0.0, Math.sin(a0) * radius);
+            Vec3d p1 = center.add(Math.cos(a1) * radius, 0.0, Math.sin(a1) * radius);
+            drawLine(lines, matrix, p0, p1, hatColor(mode, seed, i * 30L, alpha));
+        }
+    }
+
+    private static int hatColor(String mode, long seed, long offset, int alpha) {
+        int rgb;
+        if ("Rainbow".equalsIgnoreCase(mode)) {
+            float hue = ((System.currentTimeMillis() % 5200L) + seed + offset) / 5200.0F;
+            rgb = java.awt.Color.HSBtoRGB(hue, 0.88F, 1.0F) & 0xFFFFFF;
+        } else {
+            int base = switch (mode) {
+                case "Purple" -> 0xA875FF;
+                case "Sunset" -> 0xFF7A9B;
+                case "White" -> 0xF2F6FF;
+                default -> 0x55DFFF;
+            };
+            double pulse = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin((seed + offset) / 850.0));
+            int r = (int) (((base >> 16) & 255) * pulse);
+            int g = (int) (((base >> 8) & 255) * pulse);
+            int b = (int) ((base & 255) * pulse);
+            rgb = (r << 16) | (g << 8) | b;
+        }
+        return (Math.max(0, Math.min(255, alpha)) << 24) | rgb;
+    }
     private static void putVertex(VertexConsumer consumer, Matrix4f matrix, Vec3d point, int argb) {
         int alpha = (argb >>> 24) & 255;
         int red = (argb >>> 16) & 255;
