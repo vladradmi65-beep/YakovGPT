@@ -56,8 +56,9 @@ public final class YakovGPT implements ClientModInitializer {
                     default -> "Usage: .neuro start | stop | status | reset";
                 };
             }
-            if (clientMessagePlayerAvailable()) {
-                net.minecraft.client.MinecraftClient.getInstance().player.sendMessage(Text.literal("[YGPT] " + result), false);
+            net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance();
+            if (mc.player != null) {
+                mc.player.sendMessage(Text.literal("[YGPT] " + result), false);
             } else {
                 LOGGER.info("[YGPT] {}", result);
             }
