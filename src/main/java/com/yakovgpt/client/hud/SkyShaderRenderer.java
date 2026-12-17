@@ -15,7 +15,7 @@ public final class SkyShaderRenderer {
     private SkyShaderRenderer() {}
 
     public static void register() {
-        WorldRenderEvents.AFTER_SKY.register(context -> {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (!ModuleManager.isEnabled("SkyShader") || client.world == null
                     || context.matrixStack() == null || context.consumers() == null) return;
