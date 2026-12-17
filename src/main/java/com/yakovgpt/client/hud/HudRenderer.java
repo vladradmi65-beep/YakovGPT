@@ -9,13 +9,8 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 public final class HudRenderer {
-    private static final Deque<Long> ATTACK_CLICKS = new ArrayDeque<>();
-    private static boolean previousAttackDown;
-
     private HudRenderer() {}
 
     public static void register() {
@@ -25,14 +20,6 @@ public final class HudRenderer {
     private static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || client.options == null) return;
-
-        long now = System.currentTimeMillis();
-        boolean attackDown = client.options.attackKey.isPressed();
-        if (attackDown && !previousAttackDown) ATTACK_CLICKS.addLast(now);
-        previousAttackDown = attackDown;
-        while (!ATTACK_CLICKS.isEmpty() && now - ATTACK_CLICKS.peekFirst() > 1000L) {
-            ATTACK_CLICKS.removeFirst();
-        }
 
         int width = client.getWindow().getScaledWidth();
         int y = 10;
@@ -45,17 +32,6 @@ public final class HudRenderer {
         if (ModuleManager.isEnabled("CombatInfo")) {
             drawPanel(context, 8, y, String.format("HP %.1f  |  Food %d",
                     client.player.getHealth(), client.player.getHungerManager().getFoodLevel()));
-            y += 22;
-        }
-
-        if (ModuleManager.isEnabled("CPSCounter")) {
-            drawPanel(context, 8, y, "CPS  " + ATTACK_CLICKS.size());
-            y += 22;
-        }
-
-        if (ModuleManager.isEnabled("AttackCooldown")) {
-            int percent = Math.round(client.player.getAttackCooldownProgress(0.0F) * 100.0F);
-            drawPanel(context, 8, y, "Attack cooldown  " + percent + "%");
             y += 22;
         }
 
