@@ -44,7 +44,7 @@ public final class ModuleManager {
         register(new AutoInvizkaModule());
         register(new AutoEatModule());
         register(new ToggleModule("MobCounter", "Counts nearby hostile mobs", Category.PVE));
-        register(new ToggleModule("WorldInfo", "Shows biome and world information", Category.PVE));
+        register(new WipModule("WorldInfo", "Biome and world details are not implemented yet", Category.PVE));
 
         // Visual effects and visible-entity outlines.
         register(new FullbrightModule());
