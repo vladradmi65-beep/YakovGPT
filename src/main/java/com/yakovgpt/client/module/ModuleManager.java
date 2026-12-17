@@ -26,10 +26,8 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        // PvP panel: informational combat HUD, no automatic attacks or aiming.
+        // PvP panel: player survival and equipment status.
         register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
-        register(new ToggleModule("CPSCounter", "Shows your attack click rate", Category.COMBAT));
-        register(new ToggleModule("AttackCooldown", "Shows vanilla attack cooldown progress", Category.COMBAT));
         register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
         register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
 
