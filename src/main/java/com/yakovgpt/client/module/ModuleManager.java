@@ -1,6 +1,11 @@
 package com.yakovgpt.client.module;
 
+import com.yakovgpt.client.module.impl.AutoEatModule;
+import com.yakovgpt.client.module.impl.AutoInvizkaModule;
 import com.yakovgpt.client.module.impl.AutoSprintModule;
+import com.yakovgpt.client.module.impl.AutoTotemModule;
+import com.yakovgpt.client.module.impl.EventHelperModule;
+import com.yakovgpt.client.module.impl.FullbrightModule;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,34 +26,47 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        // PvP panel: non-combat status and HUD utilities.
-        register(new BasicModule("CPSCounter", "WIP: click-rate HUD", Category.COMBAT));
-        register(new BasicModule("ArmorStatus", "WIP: armor durability HUD", Category.COMBAT));
-        register(new BasicModule("TotemCounter", "WIP: inventory item counter", Category.COMBAT));
+        // PvP panel: informational combat HUD, no automatic attacks or aiming.
+        register(new ToggleModule("CombatInfo", "Shows your health and hunger", Category.COMBAT));
+        register(new ToggleModule("CPSCounter", "Shows your attack click rate", Category.COMBAT));
+        register(new ToggleModule("AttackCooldown", "Shows vanilla attack cooldown progress", Category.COMBAT));
+        register(new ToggleModule("ArmorStatus", "Shows your armor durability", Category.COMBAT));
+        register(new ToggleModule("TotemCounter", "Counts totems in your inventory", Category.COMBAT));
 
-        // PvE panel: world and mob information utilities.
-        register(new BasicModule("MobCounter", "WIP: nearby mob counter", Category.PVE));
-        register(new BasicModule("WorldInfo", "WIP: biome and world information", Category.PVE));
+        // PvE and survival helpers.
+        register(new EventHelperModule());
+        register(new AutoInvizkaModule());
+        register(new AutoEatModule());
+        register(new ToggleModule("MobCounter", "Counts nearby hostile mobs", Category.PVE));
+        register(new ToggleModule("WorldInfo", "WIP: biome and world information", Category.PVE));
 
-        register(new BasicModule("Fullbright", "WIP: world lightmap renderer", Category.VISUALS));
+        // Visuals.
+        register(new FullbrightModule());
+        register(new BasicModule("EntityESP", "WIP: entity outline renderer", Category.VISUALS));
         register(new BasicModule("Trails", "WIP: cosmetic movement trails", Category.VISUALS));
         register(new BasicModule("ChinaHat", "WIP: cosmetic hat renderer", Category.VISUALS));
         register(new BasicModule("JumpCircles", "WIP: cosmetic jump effect", Category.VISUALS));
         register(new BasicModule("SwingAnimation", "WIP: cosmetic hand animation", Category.VISUALS));
 
-        register(new BasicModule("Watermark", "WIP: HUD renderer", Category.HUD));
-        register(new BasicModule("ArrayList", "WIP: enabled module list HUD", Category.HUD));
-        register(new BasicModule("PotionHUD", "WIP: active effects HUD", Category.HUD));
-        register(new BasicModule("ArmorHUD", "WIP: armor status HUD", Category.HUD));
-        register(new BasicModule("InventoryHUD", "WIP: inventory preview HUD", Category.HUD));
-        register(new BasicModule("CooldownHUD", "WIP: item cooldown HUD", Category.HUD));
-
+        // Player.
         register(new AutoSprintModule());
+        register(new AutoTotemModule());
         register(new BasicModule("AutoTool", "WIP: mining tool helper", Category.PLAYER));
+        register(new BasicModule("AutoFish", "WIP: fishing helper", Category.PLAYER));
+
+        // HUD.
+        register(new ToggleModule("Watermark", "Shows the YakovGPT watermark", Category.HUD));
+        register(new ToggleModule("ArrayList", "Shows enabled modules", Category.HUD));
+        register(new ToggleModule("PotionHUD", "Shows active potion effects", Category.HUD));
+        register(new ToggleModule("Coordinates", "Shows player coordinates", Category.HUD));
+        register(new ToggleModule("ArmorHUD", "Shows armor durability", Category.HUD));
+
         register(new PanicModule());
     }
 
-    private static void register(Module module) { MODULES.add(module); }
+    private static void register(Module module) {
+        MODULES.add(module);
+    }
 
     public static List<Module> all() {
         return Collections.unmodifiableList(MODULES);
@@ -56,6 +74,18 @@ public final class ModuleManager {
 
     public static List<Module> byCategory(Category category) {
         return MODULES.stream().filter(module -> module.category() == category).toList();
+    }
+
+    public static Module get(String name) {
+        return MODULES.stream()
+                .filter(module -> module.name().equalsIgnoreCase(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static boolean isEnabled(String name) {
+        Module module = get(name);
+        return module != null && module.enabled();
     }
 
     public static void tick() {
@@ -84,6 +114,12 @@ public final class ModuleManager {
                     && GLFW.glfwGetMouseButton(window, mouseButton) == GLFW.GLFW_PRESS;
         }
         return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+    }
+
+    private static final class ToggleModule extends Module {
+        private ToggleModule(String name, String description, Category category) {
+            super(name, description, category);
+        }
     }
 
     private static final class BasicModule extends Module {
