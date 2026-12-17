@@ -12,6 +12,10 @@ public final class StartupScreen extends Screen {
         super(Text.literal("YGPT Loading"));
     }
 
+    public boolean isFinished() {
+        return System.currentTimeMillis() - startedAt >= DURATION;
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         long elapsed = Math.max(0L, System.currentTimeMillis() - startedAt);
