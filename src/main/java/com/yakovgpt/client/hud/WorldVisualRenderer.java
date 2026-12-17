@@ -247,9 +247,9 @@ public final class WorldVisualRenderer {
         int blue = argb & 0xFF;
 
         consumer.vertex(matrix, (float) from.x, (float) from.y, (float) from.z)
-                .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F).next();
+                .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F);
         consumer.vertex(matrix, (float) to.x, (float) to.y, (float) to.z)
-                .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F).next();
+                .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F);
     }
 
     private static int colorFor(String mode, long seed, int alpha) {
