@@ -298,25 +298,52 @@ public final class HudRenderer {
 
     private static void drawWatermark(DrawContext context, int defaultX, int defaultY) {
         MinecraftClient client = MinecraftClient.getInstance();
-        String version = "CLIENT  •  1.21.4";
-        int panelWidth = 126 + client.textRenderer.getWidth(version);
-        Point point = getPosition("watermark", defaultX, defaultY, panelWidth, 30);
-        registerBounds("watermark", point.x(), point.y(), panelWidth, 30);
-        context.fill(point.x(), point.y(), point.x() + panelWidth, point.y() + 30, 0xE90B1220);
+        String version = "WINTER  •  1.21.4";
+        String season = "MERRY CHRISTMAS";
+        int panelWidth = 174 + client.textRenderer.getWidth(version);
+        Point point = getPosition("watermark", defaultX, defaultY, panelWidth, 38);
+        registerBounds("watermark", point.x(), point.y(), panelWidth, 38);
+
+        // Frosted midnight glass with a moving cyan-violet top edge.
+        context.fill(point.x(), point.y(), point.x() + panelWidth, point.y() + 38, 0xE90A1020);
         context.fillGradient(point.x(), point.y(), point.x() + panelWidth, point.y() + 2,
                 rainbowColor(0), rainbowColor(180));
-        context.fill(point.x() + 6, point.y() + 5, point.x() + 29, point.y() + 27, 0xFF141F34);
-        context.fill(point.x() + 6, point.y() + 5, point.x() + 29, point.y() + 7, 0xFF55DFFF);
-        context.fill(point.x() + 9, point.y() + 8, point.x() + 12, point.y() + 23, 0xFF9B6BFF);
-        context.fill(point.x() + 12, point.y() + 20, point.x() + 26, point.y() + 23, 0xFF9B6BFF);
-        context.fill(point.x() + 23, point.y() + 10, point.x() + 26, point.y() + 20, 0xFF55DFFF);
-        context.drawTextWithShadow(client.textRenderer, "YGPT", point.x() + 36, point.y() + 6, 0xFFFFFFFF);
-        context.drawTextWithShadow(client.textRenderer, version, point.x() + 76, point.y() + 10, 0xFF9EABC4);
+        context.fill(point.x(), point.y() + 36, point.x() + panelWidth, point.y() + 38, 0xFF253653);
+        context.fill(point.x() + 1, point.y() + 3, point.x() + panelWidth - 1,
+                point.y() + 4, 0x553FE4FF);
+
+        // Custom YGPT monogram: icy snowflake crest and angular violet/cyan mark.
+        int lx = point.x() + 8;
+        int ly = point.y() + 8;
+        context.fill(lx + 9, ly, lx + 13, ly + 22, 0xFF75E7FF);
+        context.fill(lx, ly + 9, lx + 22, ly + 13, 0xFF9B7BFF);
+        context.fill(lx + 3, ly + 3, lx + 7, ly + 7, 0xFFEAFBFF);
+        context.fill(lx + 15, ly + 3, lx + 19, ly + 7, 0xFFEAFBFF);
+        context.fill(lx + 3, ly + 15, lx + 7, ly + 19, 0xFFEAFBFF);
+        context.fill(lx + 15, ly + 15, lx + 19, ly + 19, 0xFFEAFBFF);
+        context.fill(lx + 10, ly + 5, lx + 12, ly + 17, 0xFFFFFFFF);
+        context.fill(lx + 5, ly + 10, lx + 17, ly + 12, 0xFFFFFFFF);
+
+        context.drawTextWithShadow(client.textRenderer, "YGPT",
+                point.x() + 39, point.y() + 6, 0xFFFFFFFF);
+        context.drawTextWithShadow(client.textRenderer, season,
+                point.x() + 40, point.y() + 20, 0xFF8FE9FF);
+        int versionX = point.x() + panelWidth - client.textRenderer.getWidth(version) - 9;
+        context.drawTextWithShadow(client.textRenderer, version,
+                versionX, point.y() + 10, 0xFFD5DDF4);
+
+        // Tiny seasonal sparkles along the lower edge.
+        long pulse = System.currentTimeMillis() / 350L;
+        for (int i = 0; i < 5; i++) {
+            int sx = point.x() + panelWidth - 12 - i * 8;
+            int sy = point.y() + 29 + (int) ((pulse + i) % 2);
+            context.fill(sx, sy, sx + 2, sy + 2, i % 2 == 0 ? 0xFFFFD98A : 0xFF8FE9FF);
+        }
     }
 
     private static int rainbowColor(long offset) {
-        float hue = (System.currentTimeMillis() % 5000L + offset * 10L) / 5000.0F;
-        return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.78F, 1.0F) & 0xFFFFFF);
+        float hue = (System.currentTimeMillis() % 6500L + offset * 10L) / 6500.0F;
+        return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.72F, 1.0F) & 0xFFFFFF);
     }
 
     private static void drawPanel(DrawContext context, String id, int defaultX, int defaultY, String text) {
