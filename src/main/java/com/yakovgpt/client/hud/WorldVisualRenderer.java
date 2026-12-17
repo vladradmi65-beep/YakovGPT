@@ -21,7 +21,6 @@ import org.joml.Matrix4f;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.Iterator;
 import java.util.List;
 
 public final class WorldVisualRenderer {
@@ -47,9 +46,9 @@ public final class WorldVisualRenderer {
             VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
 
             renderEntityEsp(client, matrices, lines, camera);
-            renderTrail(client, lines, matrix, camera);
-            renderJumpRings(client, lines, matrix, camera);
-            renderChinaHat(client, lines, matrix, camera);
+            renderTrail(lines, matrix, camera);
+            renderJumpRings(lines, matrix, camera);
+            renderChinaHat(client, context.consumers(), lines, matrix, camera);
         });
     }
 
@@ -71,23 +70,16 @@ public final class WorldVisualRenderer {
         }
 
         long now = System.currentTimeMillis();
-
         if (ModuleManager.isEnabled("Trails")) {
-            Vec3d current = new Vec3d(
-                    client.player.getX(),
-                    client.player.getY() + 0.08,
-                    client.player.getZ()
-            );
+            Vec3d current = new Vec3d(client.player.getX(),
+                    client.player.getY() + 0.08, client.player.getZ());
             TrailPoint previous = TRAIL.peekLast();
             if (previous == null || previous.position().squaredDistanceTo(current) >= 0.0016) {
                 TRAIL.addLast(new TrailPoint(current, now));
             }
-
             TrailsModule module = (TrailsModule) ModuleManager.get("Trails");
             long lifetime = (long) (module.lifetime.number() * 1000.0);
-            while (!TRAIL.isEmpty() && now - TRAIL.peekFirst().time() > lifetime) {
-                TRAIL.removeFirst();
-            }
+            while (!TRAIL.isEmpty() && now - TRAIL.peekFirst().time() > lifetime) TRAIL.removeFirst();
             while (TRAIL.size() > 120) TRAIL.removeFirst();
         } else {
             TRAIL.clear();
@@ -96,10 +88,8 @@ public final class WorldVisualRenderer {
         boolean grounded = client.player.isOnGround();
         if (ModuleManager.isEnabled("JumpCircles") && wasGrounded
                 && !grounded && client.player.getVelocity().y > 0.08) {
-            JUMP_RINGS.add(new JumpRing(
-                    new Vec3d(client.player.getX(), client.player.getY() + 0.025, client.player.getZ()),
-                    now
-            ));
+            JUMP_RINGS.add(new JumpRing(new Vec3d(client.player.getX(),
+                    client.player.getY() + 0.025, client.player.getZ()), now));
             while (JUMP_RINGS.size() > 8) JUMP_RINGS.remove(0);
         }
         wasGrounded = grounded;
@@ -119,13 +109,9 @@ public final class WorldVisualRenderer {
         EntityESPModule module = (EntityESPModule) ModuleManager.get("EntityESP");
         if (module == null) return;
 
-        double maxDistance = module.range.number();
-        var entities = client.world.getEntitiesByClass(
-                LivingEntity.class,
-                client.player.getBoundingBox().expand(maxDistance),
-                entity -> entity != client.player && entity.isAlive()
-        );
-
+        var entities = client.world.getEntitiesByClass(LivingEntity.class,
+                client.player.getBoundingBox().expand(module.range.number()),
+                entity -> entity != client.player && entity.isAlive());
         for (LivingEntity entity : entities) {
             boolean player = entity instanceof PlayerEntity;
             boolean mob = entity instanceof HostileEntity;
@@ -133,24 +119,21 @@ public final class WorldVisualRenderer {
                     || (mob && !module.includesMob())) continue;
             if (!client.player.canSee(entity)) continue;
 
-            Box cameraRelativeBox = entity.getBoundingBox().offset(
-                    -camera.x, -camera.y, -camera.z).expand(0.025);
+            Box box = entity.getBoundingBox().offset(-camera.x, -camera.y, -camera.z).expand(0.025);
             int rgb = rainbowRgb((long) (client.player.distanceTo(entity) * 90.0));
-            VertexRendering.drawBox(matrices, lines, cameraRelativeBox,
+            VertexRendering.drawBox(matrices, lines, box,
                     ((rgb >> 16) & 255) / 255.0F,
                     ((rgb >> 8) & 255) / 255.0F,
                     (rgb & 255) / 255.0F, 1.0F);
         }
     }
 
-    private static void renderTrail(MinecraftClient client, VertexConsumer lines,
-                                    Matrix4f matrix, Vec3d camera) {
+    private static void renderTrail(VertexConsumer lines, Matrix4f matrix, Vec3d camera) {
         if (!ModuleManager.isEnabled("Trails") || TRAIL.size() < 2) return;
         TrailsModule module = (TrailsModule) ModuleManager.get("Trails");
         List<TrailPoint> points = new ArrayList<>(TRAIL);
         long now = System.currentTimeMillis();
         long lifetime = (long) (module.lifetime.number() * 1000.0);
-        double halfWidth = module.width.number();
 
         for (int i = 1; i < points.size(); i++) {
             TrailPoint first = points.get(i - 1);
@@ -158,9 +141,8 @@ public final class WorldVisualRenderer {
             Vec3d movement = second.position().subtract(first.position());
             double horizontal = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
             if (horizontal < 1.0E-5) continue;
-
             Vec3d side = new Vec3d(-movement.z / horizontal, 0.0,
-                    movement.x / horizontal).multiply(halfWidth);
+                    movement.x / horizontal).multiply(module.width.number());
             double age = Math.max(0.0, now - second.time());
             int alpha = (int) (220.0 * Math.max(0.12, 1.0 - age / Math.max(1.0, lifetime)));
             Vec3d a = first.position().subtract(camera);
@@ -169,59 +151,87 @@ public final class WorldVisualRenderer {
                 double amount = strip / 4.0;
                 Vec3d offset = side.multiply(amount);
                 int stripAlpha = (int) (alpha * (1.0 - Math.abs(amount) * 0.48));
-                int color = rainbowColor(second.time(), strip * 85L, stripAlpha);
-                drawLine(lines, matrix, a.add(offset), b.add(offset), color);
+                drawLine(lines, matrix, a.add(offset), b.add(offset),
+                        rainbowColor(second.time(), strip * 85L, stripAlpha));
             }
         }
     }
 
-    private static void renderJumpRings(MinecraftClient client, VertexConsumer lines,
-                                        Matrix4f matrix, Vec3d camera) {
+    private static void renderJumpRings(VertexConsumer lines, Matrix4f matrix, Vec3d camera) {
         if (!ModuleManager.isEnabled("JumpCircles")) return;
         JumpCirclesModule module = (JumpCirclesModule) ModuleManager.get("JumpCircles");
         long now = System.currentTimeMillis();
         long duration = (long) (module.duration.number() * 1000.0);
-
         for (JumpRing ring : JUMP_RINGS) {
             double progress = Math.max(0.0, Math.min(1.0, (now - ring.time()) / (double) duration));
             double radius = module.size.number() * (0.18 + progress * 0.82);
             int alpha = (int) (235.0 * (1.0 - progress));
             Vec3d center = ring.position().subtract(camera);
-
             for (int layer = 0; layer < 5; layer++) {
-                double layerRadius = radius * (1.0 - layer * 0.095);
-                int layerAlpha = Math.max(0, alpha - layer * 24);
                 drawRainbowCircle(lines, matrix, center.add(0.0, layer * 0.012, 0.0),
-                        layerRadius, ring.time(), layerAlpha, 72);
+                        radius * (1.0 - layer * 0.095), ring.time(),
+                        Math.max(0, alpha - layer * 24), 72);
             }
         }
     }
 
-    private static void renderChinaHat(MinecraftClient client, VertexConsumer lines,
-                                       Matrix4f matrix, Vec3d camera) {
+    private static void renderChinaHat(MinecraftClient client,
+                                       net.minecraft.client.render.VertexConsumerProvider consumers,
+                                       VertexConsumer lines, Matrix4f matrix, Vec3d camera) {
         if (!ModuleManager.isEnabled("ChinaHat")) return;
         ChinaHatModule module = (ChinaHatModule) ModuleManager.get("ChinaHat");
         double radius = module.radius.number();
         double height = module.height.number();
-        double baseY = client.player.getY() + client.player.getHeight() + 0.035;
-        Vec3d base = new Vec3d(client.player.getX(), baseY, client.player.getZ()).subtract(camera);
+        Vec3d base = new Vec3d(client.player.getX(),
+                client.player.getY() + client.player.getHeight() + 0.035,
+                client.player.getZ()).subtract(camera);
         Vec3d apex = base.add(0.0, height, 0.0);
         long now = System.currentTimeMillis();
-        // Dense rainbow wire-surface: closely spaced contour rings and radial ribs.
-        for (int band = 0; band <= 18; band++) {
-            double t = band / 18.0;
-            double bandRadius = radius * (1.0 - t);
-            double bandY = height * t;
-            drawRainbowCircle(lines, matrix, base.add(0.0, bandY, 0.0),
-                    bandRadius, now, 220, 72);
-        }
-        drawRainbowCircle(lines, matrix, base, radius * 1.08, now + 300, 255, 80);
-        for (int i = 0; i < 96; i++) {
-            double angle = Math.PI * 2.0 * i / 96.0;
+
+        // A single triangle fan fills the complete conical surface, with a moving rainbow gradient.
+        VertexConsumer surface = consumers.getBuffer(RenderLayer.getDebugTriangleFan());
+        putVertex(surface, matrix, apex, rainbowColor(now, 0L, 132));
+        final int segments = 128;
+        for (int i = 0; i <= segments; i++) {
+            double angle = Math.PI * 2.0 * i / segments;
             Vec3d rim = base.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-            int color = rainbowColor(now, i * 27L, 235);
-            drawLine(lines, matrix, rim, apex, color);
+            putVertex(surface, matrix, rim, rainbowColor(now, i * 31L, 150));
         }
+
+        // Fill the brim as a separate translucent annulus, then outline its two edges.
+        VertexConsumer brim = consumers.getBuffer(RenderLayer.getDebugQuads());
+        double outerRadius = radius * 1.10;
+        double innerRadius = radius * 0.94;
+        for (int i = 0; i < segments; i++) {
+            double a0 = Math.PI * 2.0 * i / segments;
+            double a1 = Math.PI * 2.0 * (i + 1) / segments;
+            Vec3d outer0 = base.add(Math.cos(a0) * outerRadius, 0.0, Math.sin(a0) * outerRadius);
+            Vec3d outer1 = base.add(Math.cos(a1) * outerRadius, 0.0, Math.sin(a1) * outerRadius);
+            Vec3d inner1 = base.add(Math.cos(a1) * innerRadius, 0.0, Math.sin(a1) * innerRadius);
+            Vec3d inner0 = base.add(Math.cos(a0) * innerRadius, 0.0, Math.sin(a0) * innerRadius);
+            int color = rainbowColor(now, i * 31L, 205);
+            putVertex(brim, matrix, outer0, color);
+            putVertex(brim, matrix, outer1, color);
+            putVertex(brim, matrix, inner1, color);
+            putVertex(brim, matrix, inner0, color);
+        }
+
+        drawRainbowCircle(lines, matrix, base, outerRadius, now + 280, 255, segments);
+        drawRainbowCircle(lines, matrix, base, innerRadius, now + 120, 190, segments);
+        for (int i = 0; i < 32; i++) {
+            double angle = Math.PI * 2.0 * i / 32.0;
+            Vec3d rim = base.add(Math.cos(angle) * innerRadius, 0.0, Math.sin(angle) * innerRadius);
+            drawLine(lines, matrix, rim, apex, rainbowColor(now, i * 110L, 190));
+        }
+    }
+
+    private static void putVertex(VertexConsumer consumer, Matrix4f matrix, Vec3d point, int argb) {
+        int alpha = (argb >>> 24) & 255;
+        int red = (argb >>> 16) & 255;
+        int green = (argb >>> 8) & 255;
+        int blue = argb & 255;
+        consumer.vertex(matrix, (float) point.x, (float) point.y, (float) point.z)
+                .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F);
     }
 
     private static void drawRainbowCircle(VertexConsumer lines, Matrix4f matrix, Vec3d center,
@@ -244,45 +254,15 @@ public final class WorldVisualRenderer {
         return (Math.max(0, Math.min(255, alpha)) << 24) | rainbowRgb(seed + offset);
     }
 
-    private static void drawCircle(VertexConsumer lines, Matrix4f matrix, Vec3d center,
-                                   double radius, int color, int segments) {
-        for (int i = 0; i < segments; i++) {
-            double a0 = Math.PI * 2.0 * i / segments;
-            double a1 = Math.PI * 2.0 * (i + 1) / segments;
-            Vec3d p0 = center.add(Math.cos(a0) * radius, 0.0, Math.sin(a0) * radius);
-            Vec3d p1 = center.add(Math.cos(a1) * radius, 0.0, Math.sin(a1) * radius);
-            drawLine(lines, matrix, p0, p1, color);
-        }
-    }
-
     private static void drawLine(VertexConsumer consumer, Matrix4f matrix,
                                  Vec3d from, Vec3d to, int argb) {
-        int alpha = (argb >>> 24) & 0xFF;
-        int red = (argb >>> 16) & 0xFF;
-        int green = (argb >>> 8) & 0xFF;
-        int blue = argb & 0xFF;
-
+        int alpha = (argb >>> 24) & 255;
+        int red = (argb >>> 16) & 255;
+        int green = (argb >>> 8) & 255;
+        int blue = argb & 255;
         consumer.vertex(matrix, (float) from.x, (float) from.y, (float) from.z)
                 .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F);
         consumer.vertex(matrix, (float) to.x, (float) to.y, (float) to.z)
                 .color(red, green, blue, alpha).normal(0.0F, 1.0F, 0.0F);
-    }
-
-    private static int colorFor(String mode, long seed, int alpha) {
-        int rgb = switch (mode) {
-            case "Purple" -> 0xA875FF;
-            case "Sunset" -> 0xFF7A9B;
-            case "White" -> 0xF2F6FF;
-            case "Rainbow" -> {
-                float hue = (System.currentTimeMillis() % 5000L) / 5000.0F;
-                yield java.awt.Color.HSBtoRGB(hue, 0.72F, 1.0F) & 0xFFFFFF;
-            }
-            default -> 0x55DFFF;
-        };
-        return (Math.max(0, Math.min(255, alpha)) << 24) | rgb;
-    }
-
-    private static int withAlpha(int argb, int alpha) {
-        return (Math.max(0, Math.min(255, alpha)) << 24) | (argb & 0xFFFFFF);
     }
 }
