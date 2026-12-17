@@ -19,12 +19,10 @@ Press **Right Shift** in-game.
 
 ### PvP status
 - **CombatInfo** — your health and hunger.
-- **CPSCounter** — attack-key clicks per second.
-- **AttackCooldown** — vanilla attack cooldown progress.
 - **ArmorStatus** — armor durability.
 - **TotemCounter** — totems in your inventory.
 
-The combat category is informational; it does not automate attacks or aiming at players.
+The combat category is limited to your own status and equipment information.
 
 ### PvE
 - **EventHelper** — chat alert when major event mobs (Wither, Warden, Ender Dragon, Elder Guardian, Ravager or Evoker) enter the configured radius.
