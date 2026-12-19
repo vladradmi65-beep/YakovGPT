@@ -13,12 +13,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class ClickGuiScreen extends Screen {
-    private static final int PANEL_W = 146;
-    private static final int HEADER_H = 34;
-    private static final int ROW_H = 25;
-    private static final int GAP = 8;
-    private static final int ACCENT_A = 0xFF9A6BFF;
-    private static final int ACCENT_B = 0xFF55D8F2;
+    private static final int PANEL_W = 148;
+    private static final int HEADER_H = 38;
+    private static final int ROW_H = 27;
+    private static final int GAP = 9;
+    private static final int PURPLE = 0xFF9B72FF;
+    private static final int BLUE = 0xFF51D8F2;
+    private static final int TEXT = 0xFFF1F4FF;
+    private static final int MUTED = 0xFF8290AC;
 
     private final Map<Category, Integer> scroll = new EnumMap<>(Category.class);
     private final Map<Module, Boolean> expanded = new HashMap<>();
@@ -35,127 +37,199 @@ public final class ClickGuiScreen extends Screen {
         openedAt = System.currentTimeMillis();
     }
 
+    private float wave() {
+        return (float) ((Math.sin(System.currentTimeMillis() / 520.0) + 1.0) * 0.5);
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        long elapsed = System.currentTimeMillis() - openedAt;
-        float fade = Math.min(1.0f, elapsed / 180.0f);
-        ctx.fill(0, 0, width, height, 0xA8070A12);
+        float pulse = wave();
+        int accent = blend(PURPLE, BLUE, pulse);
+        ctx.fill(0, 0, width, height, 0xB9070B14);
+        drawBackdrop(ctx, pulse);
+        drawTopBar(ctx, accent);
 
-        int count = Category.values().length;
-        int total = count * PANEL_W + (count - 1) * GAP;
+        int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
         int startX = Math.max(8, (width - total) / 2);
-        int top = Math.max(42, (height - 360) / 2);
+        int top = 57;
+        int panelBottom = Math.max(top + 120, height - 43);
 
-        drawTopBar(ctx);
         int index = 0;
         for (Category category : Category.values()) {
-            int x = startX + index++ * (PANEL_W + GAP);
-            drawPanel(ctx, category, x, top, mouseX, mouseY, fade);
+            drawPanel(ctx, category, startX + index++ * (PANEL_W + GAP), top,
+                    panelBottom, mouseX, mouseY, accent, pulse);
         }
-        drawFooter(ctx);
+        drawFooter(ctx, accent);
 
         if (binding != null) {
-            ctx.fill(0, 0, width, height, 0xB8070A12);
-            String prompt = "PRESS A KEY OR MMB  •  " + binding.name();
-            int tw = textRenderer.getWidth(prompt);
-            int boxW = tw + 34;
+            ctx.fill(0, 0, width, height, 0xC9080B14);
+            int boxW = 270;
             int x = (width - boxW) / 2;
-            int y = height / 2 - 19;
-            ctx.fill(x, y, x + boxW, y + 42, 0xFF171D2D);
-            ctx.fillGradient(x, y, x + boxW, y + 2, ACCENT_A, ACCENT_B);
-            ctx.drawCenteredTextWithShadow(textRenderer, prompt, width / 2, y + 10, 0xFFFFFFFF);
-            ctx.drawCenteredTextWithShadow(textRenderer, "ESC TO CANCEL", width / 2, y + 25, 0xFF8995B0);
+            int y = height / 2 - 35;
+            glow(ctx, x, y, x + boxW, y + 70, accent);
+            ctx.fill(x, y, x + boxW, y + 70, 0xFF151C2C);
+            ctx.fillGradient(x, y, x + boxW, y + 2, PURPLE, BLUE);
+            ctx.drawCenteredTextWithShadow(textRenderer, "ASSIGN KEY", width / 2, y + 13, TEXT);
+            ctx.drawCenteredTextWithShadow(textRenderer, binding.name() + "  •  PRESS ANY KEY / MMB",
+                    width / 2, y + 31, 0xFFB7C2DA);
+            ctx.drawCenteredTextWithShadow(textRenderer, "ESC  CANCEL", width / 2, y + 51, MUTED);
         }
         super.render(ctx, mouseX, mouseY, delta);
     }
 
-    private void drawTopBar(DrawContext ctx) {
-        ctx.fill(12, 10, 174, 35, 0xE9161D2D);
-        ctx.fill(12, 10, 14, 35, ACCENT_A);
-        ctx.drawTextWithShadow(textRenderer, "YGPT", 22, 15, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, "DROP-DOWN", 61, 16, 0xFF9AA8C5);
-        String version = "1.21.4  •  RIGHT SHIFT";
-        ctx.drawTextWithShadow(textRenderer, version, width - textRenderer.getWidth(version) - 14, 17, 0xFF8995B0);
+    private void drawBackdrop(DrawContext ctx, float pulse) {
+        int x = width / 2;
+        int y = height / 2;
+        int c1 = blend(0x332F1B59, 0x33205268, pulse);
+        ctx.fillGradient(0, 0, width, height, 0xFF080B13, 0xFF0C1220);
+        ctx.fill(x - 280, y - 210, x + 280, y + 210, c1);
+        ctx.fillGradient(0, 0, width, 1, PURPLE, BLUE);
     }
 
-    private void drawPanel(DrawContext ctx, Category category, int x, int y, int mx, int my, float fade) {
-        var modules = ModuleManager.byCategory(category);
-        int visible = Math.min(12, Math.max(5, modules.size()));
-        int panelH = HEADER_H + visible * ROW_H + 8;
-        ctx.fill(x - 1, y - 1, x + PANEL_W + 1, y + panelH + 1, 0x663C4C70);
-        ctx.fill(x, y, x + PANEL_W, y + panelH, 0xF20D1220);
-        ctx.fillGradient(x, y, x + PANEL_W, y + 2, ACCENT_A, ACCENT_B);
-        ctx.fill(x, y + 2, x + PANEL_W, y + HEADER_H, 0xFF171E30);
-        ctx.drawTextWithShadow(textRenderer, category.title().toUpperCase(), x + 10, y + 12, 0xFFF1F4FF);
-        String count = String.format("%02d", modules.size());
-        ctx.drawTextWithShadow(textRenderer, count, x + PANEL_W - 25, y + 12, 0xFF8491AE);
+    private void drawTopBar(DrawContext ctx, int accent) {
+        int x = Math.max(12, (width - 360) / 2);
+        int right = x + 360;
+        glow(ctx, x, 10, right, 46, accent);
+        ctx.fill(x, 10, right, 46, 0xF0141B2B);
+        ctx.fillGradient(x, 10, right, 12, PURPLE, BLUE);
+        ctx.fill(x + 12, 19, x + 36, 38, 0xFF242D45);
+        ctx.drawCenteredTextWithShadow(textRenderer, "Y", x + 24, 24, accent);
+        ctx.drawTextWithShadow(textRenderer, "YAKOVGPT", x + 46, 19, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "CLIENT", x + 46, 31, MUTED);
+        String rightText = "DROP-DOWN  /  1.21.4";
+        ctx.drawTextWithShadow(textRenderer, rightText,
+                right - textRenderer.getWidth(rightText) - 12, 24, 0xFFB5C0D8);
+    }
 
-        int first = scroll.get(category);
-        int rowY = y + HEADER_H + 3;
-        int shown = 0;
-        for (int i = first; i < modules.size() && shown < visible; i++, shown++) {
+    private void drawPanel(DrawContext ctx, Category category, int x, int top, int bottom,
+                           int mx, int my, int accent, float pulse) {
+        int panelH = bottom - top;
+        glow(ctx, x - 2, top - 2, x + PANEL_W + 2, bottom + 2, blend(PURPLE, BLUE, pulse));
+        ctx.fill(x, top, x + PANEL_W, bottom, 0xF20D1422);
+        ctx.fillGradient(x, top, x + PANEL_W, top + 3, PURPLE, BLUE);
+        ctx.fill(x, top + 3, x + PANEL_W, top + HEADER_H, 0xFF182237);
+        ctx.drawTextWithShadow(textRenderer, category.title().toUpperCase(), x + 11, top + 12, TEXT);
+        var modules = ModuleManager.byCategory(category);
+        String count = String.format("%02d", modules.size());
+        ctx.drawTextWithShadow(textRenderer, count, x + PANEL_W - 27, top + 12, accent);
+        ctx.fill(x + 10, top + HEADER_H - 1, x + PANEL_W - 10, top + HEADER_H,
+                0xFF29354C);
+
+        int rowY = top + HEADER_H + 5;
+        int first = Math.min(scroll.get(category), Math.max(0, modules.size() - 1));
+        for (int i = first; i < modules.size(); i++) {
             Module module = modules.get(i);
-            boolean hover = mx >= x + 4 && mx <= x + PANEL_W - 4 && my >= rowY && my < rowY + ROW_H;
-            if (hover) ctx.fill(x + 4, rowY, x + PANEL_W - 4, rowY + ROW_H - 1, 0xFF202B42);
+            int rowHeight = ROW_H + (expanded.getOrDefault(module, false) ? 36 : 0);
+            if (rowY + rowHeight > bottom - 8) break;
+
+            boolean hover = mx >= x + 5 && mx <= x + PANEL_W - 5
+                    && my >= rowY && my < rowY + ROW_H;
+            if (hover) ctx.fill(x + 5, rowY, x + PANEL_W - 5, rowY + ROW_H - 1, 0xFF25324A);
             if (module.enabled()) {
-                ctx.fillGradient(x + 4, rowY + 4, x + 6, rowY + ROW_H - 4, ACCENT_A, ACCENT_B);
-                ctx.fill(x + 9, rowY + 4, x + 10, rowY + ROW_H - 4, 0xFF55D8F2);
+                ctx.fillGradient(x + 6, rowY + 5, x + 8, rowY + ROW_H - 5, PURPLE, BLUE);
+                ctx.fill(x + 12, rowY + 4, x + 13, rowY + ROW_H - 4, 0xFF55D8F2);
             }
-            String name = trim(module.name(), PANEL_W - 48);
-            ctx.drawTextWithShadow(textRenderer, name, x + 14, rowY + 8,
-                    module.enabled() ? 0xFFF5F7FF : 0xFF9AA6BF);
-            int dot = module.enabled() ? 0xFF70E0C0 : 0xFF48536B;
-            ctx.fill(x + PANEL_W - 17, rowY + 9, x + PANEL_W - 10, rowY + 16, dot);
+            ctx.drawTextWithShadow(textRenderer, trim(module.name(), PANEL_W - 53),
+                    x + 18, rowY + 9, module.enabled() ? TEXT : 0xFFA0ABC1);
+            int sx = x + PANEL_W - 25;
+            int sy = rowY + 9;
+            ctx.fill(sx, sy, sx + 13, sy + 8, module.enabled() ? 0xFF7258B9 : 0xFF354158);
+            ctx.fill(module.enabled() ? sx + 7 : sx + 1, sy + 1,
+                    module.enabled() ? sx + 12 : sx + 6, sy + 7,
+                    module.enabled() ? 0xFFEDE8FF : 0xFF9BA7BC);
             rowY += ROW_H;
 
             if (expanded.getOrDefault(module, false)) {
-                ctx.fill(x + 5, rowY - 1, x + PANEL_W - 5, rowY + 34, 0xFF111827);
-                drawWrapped(ctx, trim(module.description(), PANEL_W - 20), x + 10, rowY + 3, PANEL_W - 20, 0xFF8996B2);
-                String bind = "BIND: " + keyName(module.key()) + "  •  MMB";
-                ctx.drawTextWithShadow(textRenderer, bind, x + 10, rowY + 19, 0xFFB7A2FF);
-                rowY += 35;
+                ctx.fill(x + 6, rowY, x + PANEL_W - 6, rowY + 35, 0xFF111A29);
+                drawDescription(ctx, module.description(), x + 11, rowY + 4, PANEL_W - 22);
+                String bind = "BIND  " + keyName(module.key());
+                ctx.drawTextWithShadow(textRenderer, bind, x + 11, rowY + 24, accent);
+                rowY += 36;
             }
         }
-        if (modules.size() > visible) {
-            String hint = "SCROLL TO VIEW MORE";
-            ctx.drawCenteredTextWithShadow(textRenderer, hint, x + PANEL_W / 2, y + panelH - 11, 0xFF64718C);
+
+        if (modules.size() > 1) {
+            int max = Math.max(0, modules.size() - 1);
+            String hint = "SCROLL  " + (scroll.get(category) + 1) + "/" + modules.size();
+            ctx.drawCenteredTextWithShadow(textRenderer, hint, x + PANEL_W / 2,
+                    bottom - 14, MUTED);
         }
     }
 
-    private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int color) {
+    private void drawDescription(DrawContext ctx, String value, int x, int y, int maxWidth) {
         String line = "";
         int lineY = y;
         for (String word : value.split(" ")) {
             String next = line.isEmpty() ? word : line + " " + word;
             if (textRenderer.getWidth(next) > maxWidth) {
-                if (!line.isEmpty()) ctx.drawText(textRenderer, line, x, lineY, color, false);
+                if (!line.isEmpty()) ctx.drawText(textRenderer, line, x, lineY, MUTED, false);
                 line = word;
                 lineY += 9;
-                if (lineY > y + 14) break;
+                if (lineY > y + 12) break;
             } else line = next;
         }
-        if (!line.isEmpty() && lineY <= y + 14) ctx.drawText(textRenderer, line, x, lineY, color, false);
+        if (!line.isEmpty() && lineY <= y + 12) ctx.drawText(textRenderer, line, x, lineY, MUTED, false);
     }
 
-    private void drawFooter(DrawContext ctx) {
-        String footer = "LMB  ENABLE  •  RMB  SETTINGS  •  MMB  BIND";
-        ctx.drawCenteredTextWithShadow(textRenderer, footer, width / 2, height - 17, 0xFF8491AE);
+    private void drawFooter(DrawContext ctx, int accent) {
+        String hint = "LMB  TOGGLE     RMB  DETAILS     MMB  BIND     RIGHT SHIFT  CLOSE";
+        int w = textRenderer.getWidth(hint) + 26;
+        int x = (width - w) / 2;
+        ctx.fill(x, height - 30, x + w, height - 8, 0xE9141B2B);
+        ctx.fillGradient(x, height - 30, x + w, height - 29, PURPLE, BLUE);
+        ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, height - 22, accent);
+    }
+
+    private void glow(DrawContext ctx, int x1, int y1, int x2, int y2, int color) {
+        ctx.fill(x1 - 2, y1 - 2, x2 + 2, y2 + 2, (color & 0x00FFFFFF) | 0x26000000);
+        ctx.fill(x1 - 1, y1 - 1, x2 + 1, y2 + 1, (color & 0x00FFFFFF) | 0x36000000);
+    }
+
+    private int blend(int a, int b, float t) {
+        int aa = (a >>> 24) & 255, ar = (a >>> 16) & 255, ag = (a >>> 8) & 255, ab = a & 255;
+        int br = (b >>> 16) & 255, bg = (b >>> 8) & 255, bb = b & 255;
+        int r = (int) (ar + (br - ar) * t);
+        int g = (int) (ag + (bg - ag) * t);
+        int bl = (int) (ab + (bb - ab) * t);
+        return (aa << 24) | (r << 16) | (g << 8) | bl;
     }
 
     private String trim(String value, int maxWidth) {
         if (textRenderer.getWidth(value) <= maxWidth) return value;
         String result = value;
-        while (!result.isEmpty() && textRenderer.getWidth(result + "...") > maxWidth) {
+        while (!result.isEmpty() && textRenderer.getWidth(result + "...") > maxWidth)
             result = result.substring(0, result.length() - 1);
-        }
         return result + "...";
     }
 
     private String keyName(int key) {
-        if (key == 0) return "-";
+        if (key == 0) return "NONE";
         if (key == -102) return "MMB";
         String name = GLFW.glfwGetKeyName(key, 0);
         return name == null ? "KEY " + key : name.toUpperCase();
+    }
+
+    private int[] panelPosition(Category category) {
+        int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
+        int startX = Math.max(8, (width - total) / 2);
+        int index = category.ordinal();
+        return new int[]{startX + index * (PANEL_W + GAP), 57, Math.max(177, height - 43)};
+    }
+
+    private Module moduleAt(Category category, double mx, double my) {
+        int[] p = panelPosition(category);
+        int rowY = p[1] + HEADER_H + 5;
+        var modules = ModuleManager.byCategory(category);
+        int first = Math.min(scroll.get(category), Math.max(0, modules.size() - 1));
+        for (int i = first; i < modules.size(); i++) {
+            Module module = modules.get(i);
+            int rowHeight = ROW_H + (expanded.getOrDefault(module, false) ? 36 : 0);
+            if (rowY + rowHeight > p[2] - 8) break;
+            if (mx >= p[0] + 5 && mx <= p[0] + PANEL_W - 5 && my >= rowY && my < rowY + ROW_H)
+                return module;
+            rowY += rowHeight;
+        }
+        return null;
     }
 
     @Override
@@ -167,41 +241,26 @@ public final class ClickGuiScreen extends Screen {
             }
             return true;
         }
-        int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
-        int startX = Math.max(8, (width - total) / 2);
-        int top = Math.max(42, (height - 360) / 2);
-        int index = 0;
         for (Category category : Category.values()) {
-            int x = startX + index++ * (PANEL_W + GAP);
-            int rowY = top + HEADER_H + 3;
-            int first = scroll.get(category);
-            int shown = 0;
-            for (int i = first; i < ModuleManager.byCategory(category).size() && shown < 12; i++, shown++) {
-                Module module = ModuleManager.byCategory(category).get(i);
-                if (mouseX >= x + 4 && mouseX <= x + PANEL_W - 4 && mouseY >= rowY && mouseY < rowY + ROW_H) {
-                    if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) module.toggle();
-                    else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) expanded.put(module, !expanded.getOrDefault(module, false));
-                    else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) binding = module;
-                    return true;
-                }
-                rowY += ROW_H;
-                if (expanded.getOrDefault(module, false)) rowY += 35;
-            }
+            Module module = moduleAt(category, mouseX, mouseY);
+            if (module == null) continue;
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) module.toggle();
+            else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+                expanded.put(module, !expanded.getOrDefault(module, false));
+            else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) binding = module;
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
-        int startX = Math.max(8, (width - total) / 2);
-        int top = Math.max(42, (height - 360) / 2);
-        int index = 0;
         for (Category category : Category.values()) {
-            int x = startX + index++ * (PANEL_W + GAP);
-            if (mouseX >= x && mouseX <= x + PANEL_W && mouseY >= top && mouseY <= height - 20) {
-                int max = Math.max(0, ModuleManager.byCategory(category).size() - 12);
-                scroll.put(category, Math.max(0, Math.min(max, scroll.get(category) - (int) Math.signum(verticalAmount))));
+            int[] p = panelPosition(category);
+            if (mouseX >= p[0] && mouseX <= p[0] + PANEL_W && mouseY >= p[1] && mouseY <= p[2]) {
+                int max = Math.max(0, ModuleManager.byCategory(category).size() - 1);
+                scroll.put(category, Math.max(0, Math.min(max,
+                        scroll.get(category) - (int) Math.signum(verticalAmount))));
                 return true;
             }
         }
