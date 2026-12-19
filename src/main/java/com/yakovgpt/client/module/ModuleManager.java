@@ -43,10 +43,16 @@ public final class ModuleManager {
     }
 
     private static void register(String name, String description, Category category) {
-        MODULES.add(new BasicModule(name, description, category));
+        BasicModule module = new BasicModule(name, description, category);
+        if ("Watermark".equals(name)) module.setEnabled(true);
+        MODULES.add(module);
     }
 
     public static List<Module> all() { return Collections.unmodifiableList(MODULES); }
+
+    public static boolean isEnabled(String name) {
+        return MODULES.stream().anyMatch(module -> module.name().equals(name) && module.enabled());
+    }
 
     public static List<Module> byCategory(Category category) {
         return MODULES.stream().filter(module -> module.category() == category).toList();

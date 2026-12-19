@@ -5,6 +5,8 @@ import com.yakovgpt.client.module.Module;
 import com.yakovgpt.client.module.ModuleManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.util.Identifier;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,6 +23,7 @@ public final class ClickGuiScreen extends Screen {
     private static final int BLUE = 0xFF51D8F2;
     private static final int TEXT = 0xFFF1F4FF;
     private static final int MUTED = 0xFF8290AC;
+    private static final Identifier LOGO = Identifier.of("yakovgpt", "textures/gui/ygpt_logo.png");
 
     private final Map<Category, Integer> scroll = new EnumMap<>(Category.class);
     private final Map<Module, Boolean> expanded = new HashMap<>();
@@ -51,7 +54,7 @@ public final class ClickGuiScreen extends Screen {
 
         int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
         int startX = Math.max(8, (width - total) / 2);
-        int top = 57;
+        int top = 66;
         int panelBottom = Math.max(top + 120, height - 43);
 
         int index = 0;
@@ -83,22 +86,30 @@ public final class ClickGuiScreen extends Screen {
         int c1 = blend(0x332F1B59, 0x33205268, pulse);
         ctx.fillGradient(0, 0, width, height, 0xFF080B13, 0xFF0C1220);
         ctx.fill(x - 280, y - 210, x + 280, y + 210, c1);
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 34; i++) {
+            int sx = Math.floorMod(i * 113 + 37, Math.max(1, width));
+            int sy = Math.floorMod(i * 67 + 23, Math.max(1, height));
+            int alpha = 35 + (int) (75 * (0.5 + 0.5 * Math.sin(now / 500.0 + i)));
+            ctx.fill(sx, sy, sx + 2, sy + 2, (alpha << 24) | 0x00BCA8FF);
+        }
         ctx.fillGradient(0, 0, width, 1, PURPLE, BLUE);
     }
 
     private void drawTopBar(DrawContext ctx, int accent) {
-        int x = Math.max(12, (width - 360) / 2);
-        int right = x + 360;
-        glow(ctx, x, 10, right, 46, accent);
-        ctx.fill(x, 10, right, 46, 0xF0141B2B);
-        ctx.fillGradient(x, 10, right, 12, PURPLE, BLUE);
-        ctx.fill(x + 12, 19, x + 36, 38, 0xFF242D45);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Y", x + 24, 24, accent);
-        ctx.drawTextWithShadow(textRenderer, "YAKOVGPT", x + 46, 19, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "CLIENT", x + 46, 31, MUTED);
-        String rightText = "DROP-DOWN  /  1.21.4";
+        int x = Math.max(12, (width - 440) / 2);
+        int right = x + 440;
+        glow(ctx, x, 8, right, 54, accent);
+        ctx.fill(x, 8, right, 54, 0xF0141B2B);
+        ctx.fillGradient(x, 8, right, 10, PURPLE, BLUE);
+        ctx.drawTexture(RenderLayer::getGuiTextured, LOGO,
+                x + 12, 15, 0.0F, 0.0F, 84, 33, 256, 100);
+        ctx.fill(x + 105, 15, x + 106, 43, 0xFF35415B);
+        ctx.drawTextWithShadow(textRenderer, "YAKOVGPT CLIENT", x + 117, 17, TEXT);
+        ctx.drawTextWithShadow(textRenderer, "NEON DROP-DOWN  /  1.21.4", x + 117, 31, MUTED);
+        String rightText = "FABRIC  •  READY";
         ctx.drawTextWithShadow(textRenderer, rightText,
-                right - textRenderer.getWidth(rightText) - 12, 24, 0xFFB5C0D8);
+                right - textRenderer.getWidth(rightText) - 13, 25, accent);
     }
 
     private void drawPanel(DrawContext ctx, Category category, int x, int top, int bottom,
@@ -213,7 +224,7 @@ public final class ClickGuiScreen extends Screen {
         int total = Category.values().length * PANEL_W + (Category.values().length - 1) * GAP;
         int startX = Math.max(8, (width - total) / 2);
         int index = category.ordinal();
-        return new int[]{startX + index * (PANEL_W + GAP), 57, Math.max(177, height - 43)};
+        return new int[]{startX + index * (PANEL_W + GAP), 66, Math.max(177, height - 43)};
     }
 
     private Module moduleAt(Category category, double mx, double my) {

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="300" viewBox="0 0 768 300">
+ <defs>
+  <linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#48dfff"/><stop offset=".28" stop-color="#777bff"/><stop offset=".62" stop-color="#a23dff"/><stop offset="1" stop-color="#f1b4ff"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6c8ff"/><stop offset=".45" stop-color="#a45bff"/><stop offset="1" stop-color="#3920aa"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#73dfff"/></linearGradient>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 .45 0 0 0 0 .12 0 0 0 0 1 0 0 0 1 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/><feOffset dy="8" result="off"/><feColorMatrix in="off" type="matrix" values="0 0 0 0 .02 0 0 0 0 .01 0 0 0 0 .12 0 0 0 .8 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <path d="M22 218 C155 282 254 255 365 170 S620 22 742 59" fill="none" stroke="#5935dc" stroke-width="15" opacity=".55" filter="url(#glow)"/>
+ <path d="M24 211 C164 265 260 242 369 158 S618 19 739 54" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+ <path d="M225 54 C365 1 585 4 731 44" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+ <g filter="url(#shadow)">
+  <path d="M38 112 L56 55 L91 82 L119 24 L147 82 L182 55 L202 112 L182 158 L59 158 Z" fill="#12102e" stroke="#09091c" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M43 105 L58 66 L91 92 L119 32 L147 92 L180 66 L197 105 L177 145 L64 145 Z" fill="url(#g2)" stroke="url(#g)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M70 106 L112 134 L119 119 L126 134 L169 106 L151 152 L88 152 Z" fill="#17123e" stroke="#67dfff" stroke-width="5"/>
+  <path d="M119 91 L119 153 M119 119 L85 94 M119 119 L153 94" stroke="url(#edge)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M119 8 L137 31 L119 54 L101 31 Z" fill="url(#g)" stroke="#f3d6ff" stroke-width="4"/>
+  <path d="M58 48 L69 62 L58 76 L47 62 Z M180 48 L191 62 L180 76 L169 62 Z" fill="url(#g)"/>
+ </g>
+ <g filter="url(#glow)">
+  <text x="215" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="154" font-weight="900" font-style="italic" letter-spacing="-13" fill="#08091c" stroke="#09091d" stroke-width="20" paint-order="stroke">YGPT</text>
+  <text x="215" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="154" font-weight="900" font-style="italic" letter-spacing="-13" fill="url(#g)" stroke="url(#g2)" stroke-width="5" paint-order="stroke">YGPT</text>
+  <path d="M228 203 L684 203" stroke="#14102f" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+  <path d="M228 201 L684 201" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g fill="url(#g)" filter="url(#glow)"><path d="M704 91 L712 111 L732 119 L712 127 L704 147 L696 127 L676 119 L696 111 Z"/><path d="M275 32 L281 47 L296 53 L281 59 L275 74 L269 59 L254 53 L269 47 Z"/><path d="M651 235 L656 247 L668 252 L656 257 L651 269 L646 257 L634 252 L646 247 Z"/></g>
+</svg>
