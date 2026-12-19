@@ -25,8 +25,9 @@ public final class ModuleManager {
         register("Fullbright", "Increase world visibility", Category.VISUALS);
         register("SwingAnimation", "Custom first-person hand animation", Category.VISUALS);
 
-        register("Watermark", "YakovGPT branding with FPS and ping", Category.HUD);
-        register("ArrayList", "Enabled modules and keybind list", Category.HUD);
+        register("Watermark", "YakovGPT logo and FPS overlay", Category.HUD);
+        register("Coordinates", "XYZ, block position and yaw", Category.HUD);
+        register("ArrayList", "List of enabled client modules", Category.HUD);
         register("PotionHUD", "Active potion effects and duration", Category.HUD);
         register("TargetHUD", "Target health and distance information", Category.HUD);
         register("ArmorHUD", "Armor icons and durability", Category.HUD);
@@ -44,7 +45,7 @@ public final class ModuleManager {
 
     private static void register(String name, String description, Category category) {
         BasicModule module = new BasicModule(name, description, category);
-        if ("Watermark".equals(name)) module.setEnabled(true);
+        if ("Watermark".equals(name) || "Coordinates".equals(name)) module.setEnabled(true);
         MODULES.add(module);
     }
 
