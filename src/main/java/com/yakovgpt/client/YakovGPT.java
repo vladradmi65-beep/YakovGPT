@@ -3,6 +3,7 @@ package com.yakovgpt.client;
 import com.yakovgpt.client.gui.ClickGuiScreen;
 import com.yakovgpt.client.gui.WatermarkOverlay;
 import com.yakovgpt.client.render.WorldVisuals;
+import com.yakovgpt.client.audio.MusicPlayer;
 import com.yakovgpt.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -34,6 +35,7 @@ public final class YakovGPT implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
             ModuleManager.tick();
+            MusicPlayer.tick(client);
         });
         LOGGER.info("YakovGPT Client initialized for Minecraft 1.21.4");
     }

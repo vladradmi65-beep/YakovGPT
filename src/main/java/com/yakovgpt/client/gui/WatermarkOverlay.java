@@ -4,6 +4,7 @@ import com.yakovgpt.client.module.Module;
 import com.yakovgpt.client.module.ModuleManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -63,6 +64,8 @@ public final class WatermarkOverlay {
         if (ModuleManager.isEnabled("TargetHUD") || ModuleManager.isEnabled("RangeHUD"))
             drawCrosshairInfo(ctx, client, accent);
         if (ModuleManager.isEnabled("CPSCounter")) drawCps(ctx, client, screenWidth, accent);
+        if (ModuleManager.isEnabled("HvHHelper")) drawHvHHelper(ctx, client, screenWidth, accent);
+        if (ModuleManager.isEnabled("KeyStrokes")) drawKeyStrokes(ctx, client, screenWidth, accent);
     }
 
     private static void drawWatermark(DrawContext ctx, MinecraftClient client, int accent) {
@@ -266,6 +269,102 @@ public final class WatermarkOverlay {
         while (!result.isEmpty() && client.textRenderer.getWidth(result) > maxWidth)
             result = result.substring(0, result.length() - 1);
         return result;
+    }
+
+    private static void drawHvHHelper(DrawContext ctx, MinecraftClient client, int screenWidth, int accent) {
+        var player = client.player;
+        int x = screenWidth - 218;
+        int y = 72;
+        int width = 210;
+        int row = 13;
+        Entity target = client.crosshairTarget instanceof EntityHitResult hit ? hit.getEntity() : null;
+        int rows = target instanceof LivingEntity ? 8 : 7;
+        drawPanel(ctx, x, y, x + width, y + 21 + rows * row, accent);
+        ctx.drawTextWithShadow(client.textRenderer, "HVH HELPER", x + 9, y + 6, accent);
+
+        float hp = player.getHealth();
+        float absorption = player.getAbsorptionAmount();
+        int ping = -1;
+        if (client.getNetworkHandler() != null) {
+            var entry = client.getNetworkHandler().getPlayerListEntry(player.getUuid());
+            if (entry != null) ping = entry.getLatency();
+        }
+
+        int totems = countTotems(player);
+        int armor = lowestArmorPercent(player);
+        boolean pearlReady = !player.getItemCooldownManager().isCoolingDown(Items.ENDER_PEARL.getDefaultStack());
+        boolean appleReady = !player.getItemCooldownManager().isCoolingDown(Items.GOLDEN_APPLE.getDefaultStack());
+
+        String self = String.format(java.util.Locale.ROOT, "HP %.1f  ABS %.1f", hp, absorption);
+        ctx.drawTextWithShadow(client.textRenderer, self, x + 9, y + 21, TEXT);
+        ctx.drawTextWithShadow(client.textRenderer, "ARMOR " + armor + "%   TOTEMS " + totems,
+                x + 9, y + 21 + row, armor <= 20 ? 0xFFFF788C : TEXT);
+        ctx.drawTextWithShadow(client.textRenderer,
+                "PING " + (ping < 0 ? "--" : ping + " ms") + "   PEARL " + (pearlReady ? "READY" : "WAIT"),
+                x + 9, y + 21 + row * 2, MUTED);
+        ctx.drawTextWithShadow(client.textRenderer,
+                "GAPPLE " + (appleReady ? "READY" : "WAIT"), x + 9, y + 21 + row * 3, MUTED);
+
+        if (target instanceof LivingEntity living && target != player) {
+            String name = trimText(client, target.getName().getString(), 180);
+            String targetHp = String.format(java.util.Locale.ROOT, "TARGET HP %.1f / %.1f",
+                    living.getHealth(), living.getMaxHealth());
+            String distance = String.format(java.util.Locale.ROOT, "DIST %.1fm",
+                    player.distanceTo(target));
+            ctx.fill(x + 7, y + 21 + row * 4, x + width - 7, y + 22 + row * 4, 0xFF34415D);
+            ctx.drawTextWithShadow(client.textRenderer, name, x + 9, y + 21 + row * 4, accent);
+            ctx.drawTextWithShadow(client.textRenderer, targetHp, x + 9, y + 21 + row * 5, TEXT);
+            ctx.drawTextWithShadow(client.textRenderer, distance, x + 9, y + 21 + row * 6, MUTED);
+        }
+    }
+
+    private static int countTotems(PlayerEntity player) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().main)
+            if (stack.isOf(Items.TOTEM_OF_UNDYING)) total += stack.getCount();
+        for (ItemStack stack : player.getInventory().offHand)
+            if (stack.isOf(Items.TOTEM_OF_UNDYING)) total += stack.getCount();
+        return total;
+    }
+
+    private static int lowestArmorPercent(PlayerEntity player) {
+        int lowest = 100;
+        boolean found = false;
+        for (ItemStack stack : player.getInventory().armor) {
+            if (!stack.isEmpty() && stack.isDamageable()) {
+                found = true;
+                int remaining = stack.getMaxDamage() - stack.getDamage();
+                lowest = Math.min(lowest, Math.round(remaining * 100.0F / Math.max(1, stack.getMaxDamage())));
+            }
+        }
+        return found ? lowest : 100;
+    }
+
+    private static void drawKeyStrokes(DrawContext ctx, MinecraftClient client, int screenWidth, int accent) {
+        int x = screenWidth - 116;
+        int y = client.getWindow().getScaledHeight() - 158;
+        drawPanel(ctx, x, y, x + 108, y + 88, accent);
+        drawKey(ctx, client, "W", x + 39, y + 5, client.options.forwardKey.isPressed());
+        drawKey(ctx, client, "A", x + 14, y + 29, client.options.leftKey.isPressed());
+        drawKey(ctx, client, "S", x + 39, y + 29, client.options.backKey.isPressed());
+        drawKey(ctx, client, "D", x + 64, y + 29, client.options.rightKey.isPressed());
+        drawKey(ctx, client, "SPACE", x + 14, y + 53, client.options.jumpKey.isPressed(), 80);
+        drawKey(ctx, client, "LMB", x + 14, y + 72, client.options.attackKey.isPressed(), 38);
+        drawKey(ctx, client, "RMB", x + 56, y + 72, client.options.useKey.isPressed(), 38);
+    }
+
+    private static void drawKey(DrawContext ctx, MinecraftClient client, String text,
+                                int x, int y, boolean pressed) {
+        drawKey(ctx, client, text, x, y, pressed, 22);
+    }
+
+    private static void drawKey(DrawContext ctx, MinecraftClient client, String text,
+                                int x, int y, boolean pressed, int width) {
+        int background = pressed ? 0xFF49366E : 0xFF171D2C;
+        ctx.fill(x, y, x + width, y + 18, background);
+        if (pressed) ctx.fillGradient(x, y, x + width, y + 2, PURPLE, BLUE);
+        ctx.drawCenteredTextWithShadow(client.textRenderer, text,
+                x + width / 2, y + 5, pressed ? TEXT : MUTED);
     }
 
     private static void drawPanel(DrawContext ctx, int x, int y, int right, int bottom, int accent) {

@@ -25,6 +25,8 @@ public final class ModuleManager {
         register("Fullbright", "Increase world visibility", Category.VISUALS);
         register("SwingAnimation", "Custom first-person hand animation", Category.VISUALS);
 
+        register("HvHHelper", "PvP dashboard: target, health, armor, totems, cooldowns and ping", Category.COMBAT);
+
         register("Watermark", "YakovGPT logo and FPS overlay", Category.HUD);
         register("Coordinates", "XYZ, block position and yaw", Category.HUD);
         register("ArrayList", "List of enabled client modules", Category.HUD);
@@ -36,10 +38,12 @@ public final class ModuleManager {
         register("CPSCounter", "Left and right click counter", Category.HUD);
         register("RangeHUD", "Distance readout for the selected target", Category.HUD);
         register("TotemCounter", "Totem count display", Category.HUD);
+        register("KeyStrokes", "WASD, jump and mouse input overlay", Category.HUD);
 
         register("AutoSprint", "Convenience sprint toggle", Category.PLAYER);
         register("AutoTool", "Tool selection helper", Category.PLAYER);
         register("AutoRespawn", "Respawn convenience option", Category.PLAYER);
+        register("Music", "Loop a user-provided OGG track", Category.MISC);
         register("Panic", "Disable all enabled client modules", Category.MISC);
     }
 

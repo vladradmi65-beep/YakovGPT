@@ -1,0 +1,10 @@
+{
+  "music.loop": {
+    "sounds": [
+      {
+        "name": "yakovgpt:music/track",
+        "stream": true
+      }
+    ]
+  }
+}
