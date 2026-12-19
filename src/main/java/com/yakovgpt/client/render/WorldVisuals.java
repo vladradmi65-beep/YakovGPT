@@ -11,7 +11,7 @@ import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.Hostile;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -118,7 +118,7 @@ public final class WorldVisuals {
     }
 
     private static int colorFor(LivingEntity entity) {
-        if (entity instanceof Hostile) return 0xFFFF626F;
+        if (entity instanceof HostileEntity) return 0xFFFF626F;
         if (entity instanceof PlayerEntity) return 0xFFB779FF;
         if (entity instanceof PassiveEntity) return 0xFF62D8F2;
         return 0xFFFFC36C;
