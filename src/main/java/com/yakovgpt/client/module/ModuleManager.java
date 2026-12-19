@@ -14,13 +14,13 @@ public final class ModuleManager {
         if (initialized) return;
         initialized = true;
 
-        register("EntityESP", "Entity outline and box visual framework", Category.VISUALS);
-        register("TargetESP", "Visible target marker with ring and orbit styles", Category.VISUALS);
-        register("Tracers", "Visual lines to nearby entities", Category.VISUALS);
+        register("EntityESP", "Filled entity boxes visible through walls", Category.VISUALS);
+        register("TargetESP", "Bright highlight for the entity under crosshair", Category.VISUALS);
+        register("Tracers", "Lines from view to entities, including behind walls", Category.VISUALS);
         register("Trails", "Rainbow movement ribbon effect", Category.VISUALS);
         register("ChinaHat", "Cosmetic filled cone and brim", Category.VISUALS);
         register("JumpCircles", "Colorful rings on landing and jumping", Category.VISUALS);
-        register("ItemESP", "Highlight dropped items", Category.VISUALS);
+        register("ItemESP", "Dropped item boxes visible through walls", Category.VISUALS);
         register("BlockESP", "Highlight selected block types", Category.VISUALS);
         register("Fullbright", "Increase world visibility", Category.VISUALS);
         register("SwingAnimation", "Custom first-person hand animation", Category.VISUALS);
@@ -45,7 +45,7 @@ public final class ModuleManager {
 
     private static void register(String name, String description, Category category) {
         BasicModule module = new BasicModule(name, description, category);
-        if ("Watermark".equals(name) || "Coordinates".equals(name)) module.setEnabled(true);
+        if ("Watermark".equals(name) || "Coordinates".equals(name) || "EntityESP".equals(name)) module.setEnabled(true);
         MODULES.add(module);
     }
 
