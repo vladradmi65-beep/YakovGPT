@@ -82,9 +82,7 @@ public final class ClickGuiScreen extends Screen {
     private void drawBackdrop(DrawContext ctx, float pulse) {
         int x = width / 2;
         int y = height / 2;
-        int c1 = blend(0x332F1B59, 0x33205268, pulse);
         ctx.fillGradient(0, 0, width, height, 0xFF080B13, 0xFF0C1220);
-        ctx.fill(x - 280, y - 210, x + 280, y + 210, c1);
         long now = System.currentTimeMillis();
         for (int i = 0; i < 34; i++) {
             int sx = Math.floorMod(i * 113 + 37, Math.max(1, width));
@@ -191,8 +189,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private void glow(DrawContext ctx, int x1, int y1, int x2, int y2, int color) {
-        ctx.fill(x1 - 2, y1 - 2, x2 + 2, y2 + 2, (color & 0x00FFFFFF) | 0x26000000);
-        ctx.fill(x1 - 1, y1 - 1, x2 + 1, y2 + 1, (color & 0x00FFFFFF) | 0x36000000);
+        // Intentionally disabled: no glow, blur, or translucent overlay.
     }
 
     private int blend(int a, int b, float t) {
