@@ -187,7 +187,7 @@ public final class ClickGuiScreen extends Screen {
         int x = (width - w) / 2;
         ctx.fill(x, height - 30, x + w, height - 8, 0xFF141B2B);
         ctx.fillGradient(x, height - 30, x + w, height - 29, PURPLE, BLUE);
-        ctx.drawCenteredText(textRenderer, hint, width / 2, height - 22, accent);
+        ctx.drawText(textRenderer, hint, width / 2 - textRenderer.getWidth(hint) / 2, height - 22, accent, false);
     }
 
     private void glow(DrawContext ctx, int x1, int y1, int x2, int y2, int color) {
