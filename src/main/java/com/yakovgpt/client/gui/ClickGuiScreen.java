@@ -48,7 +48,6 @@ public final class ClickGuiScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         float pulse = wave();
         int accent = blend(PURPLE, BLUE, pulse);
-        ctx.fill(0, 0, width, height, 0xB9070B14);
         drawBackdrop(ctx, pulse);
         drawTopBar(ctx, accent);
 
@@ -70,7 +69,7 @@ public final class ClickGuiScreen extends Screen {
             int x = (width - boxW) / 2;
             int y = height / 2 - 35;
             glow(ctx, x, y, x + boxW, y + 70, accent);
-            ctx.fill(x, y, x + boxW, y + 70, 0xFF151C2C);
+            ctx.fill(x, y, x + boxW, y + 70, 0xFF111827);
             ctx.fillGradient(x, y, x + boxW, y + 2, PURPLE, BLUE);
             ctx.drawCenteredTextWithShadow(textRenderer, "ASSIGN KEY", width / 2, y + 13, TEXT);
             ctx.drawCenteredTextWithShadow(textRenderer, binding.name() + "  •  PRESS ANY KEY / MMB",
@@ -105,24 +104,24 @@ public final class ClickGuiScreen extends Screen {
         ctx.drawTexture(RenderLayer::getGuiTextured, LOGO,
                 x + 12, 15, 0.0F, 0.0F, 84, 33, 256, 100);
         ctx.fill(x + 105, 15, x + 106, 43, 0xFF35415B);
-        ctx.drawTextWithShadow(textRenderer, "YAKOVGPT CLIENT", x + 117, 17, TEXT);
-        ctx.drawTextWithShadow(textRenderer, "NEON DROP-DOWN  /  1.21.4", x + 117, 31, MUTED);
+        ctx.drawText(textRenderer, "YAKOVGPT CLIENT", x + 117, 17, 0xFFFFFFFF, false);
+        ctx.drawText(textRenderer, "NEON DROP-DOWN  /  1.21.4", x + 117, 31, 0xFFC7D2E8, false);
         String rightText = "FABRIC  •  READY";
-        ctx.drawTextWithShadow(textRenderer, rightText,
-                right - textRenderer.getWidth(rightText) - 13, 25, accent);
+        ctx.drawText(textRenderer, rightText,
+                right - textRenderer.getWidth(rightText) - 13, 25, accent, false);
     }
 
     private void drawPanel(DrawContext ctx, Category category, int x, int top, int bottom,
                            int mx, int my, int accent, float pulse) {
         int panelH = bottom - top;
         glow(ctx, x - 2, top - 2, x + PANEL_W + 2, bottom + 2, blend(PURPLE, BLUE, pulse));
-        ctx.fill(x, top, x + PANEL_W, bottom, 0xF20D1422);
+        ctx.fill(x, top, x + PANEL_W, bottom, 0xFF0D1422);
         ctx.fillGradient(x, top, x + PANEL_W, top + 3, PURPLE, BLUE);
         ctx.fill(x, top + 3, x + PANEL_W, top + HEADER_H, 0xFF182237);
-        ctx.drawTextWithShadow(textRenderer, category.title().toUpperCase(), x + 11, top + 12, TEXT);
+        ctx.drawText(textRenderer, category.title().toUpperCase(), x + 11, top + 12, 0xFFFFFFFF, false);
         var modules = ModuleManager.byCategory(category);
         String count = String.format("%02d", modules.size());
-        ctx.drawTextWithShadow(textRenderer, count, x + PANEL_W - 27, top + 12, accent);
+        ctx.drawText(textRenderer, count, x + PANEL_W - 27, top + 12, accent, false);
         ctx.fill(x + 10, top + HEADER_H - 1, x + PANEL_W - 10, top + HEADER_H,
                 0xFF29354C);
 
@@ -140,8 +139,8 @@ public final class ClickGuiScreen extends Screen {
                 ctx.fillGradient(x + 6, rowY + 5, x + 8, rowY + ROW_H - 5, PURPLE, BLUE);
                 ctx.fill(x + 12, rowY + 4, x + 13, rowY + ROW_H - 4, 0xFF55D8F2);
             }
-            ctx.drawTextWithShadow(textRenderer, trim(module.name(), PANEL_W - 53),
-                    x + 18, rowY + 9, module.enabled() ? TEXT : 0xFFA0ABC1);
+            ctx.drawText(textRenderer, trim(module.name(), PANEL_W - 53),
+                    x + 18, rowY + 9, module.enabled() ? 0xFFFFFFFF : 0xFFDCE5F5, false);
             int sx = x + PANEL_W - 25;
             int sy = rowY + 9;
             ctx.fill(sx, sy, sx + 13, sy + 8, module.enabled() ? 0xFF7258B9 : 0xFF354158);
@@ -186,9 +185,9 @@ public final class ClickGuiScreen extends Screen {
         String hint = "LMB  TOGGLE     RMB  DETAILS     MMB  BIND     RIGHT SHIFT  CLOSE";
         int w = textRenderer.getWidth(hint) + 26;
         int x = (width - w) / 2;
-        ctx.fill(x, height - 30, x + w, height - 8, 0xE9141B2B);
+        ctx.fill(x, height - 30, x + w, height - 8, 0xFF141B2B);
         ctx.fillGradient(x, height - 30, x + w, height - 29, PURPLE, BLUE);
-        ctx.drawCenteredTextWithShadow(textRenderer, hint, width / 2, height - 22, accent);
+        ctx.drawCenteredText(textRenderer, hint, width / 2, height - 22, accent);
     }
 
     private void glow(DrawContext ctx, int x1, int y1, int x2, int y2, int color) {
